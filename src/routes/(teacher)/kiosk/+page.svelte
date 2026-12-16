@@ -107,6 +107,7 @@
 
   <div class="device-layout">
     <div class="settings">
+      <section class="card"><h3>Connection relay</h3><p class="muted small">If direct pairing fails, set up the private relay on both devices first.</p><a class="btn" href="/relay-setup">Set up relay</a></section>
       {#if !setUp}
         <ol class="steps card">
           <li class={account.pin ? 'done' : 'now'}>

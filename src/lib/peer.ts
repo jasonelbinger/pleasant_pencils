@@ -1,4 +1,5 @@
 import type { DataConnection, Peer } from 'peerjs';
+import { requestRelay } from './relay';
 
 /** A pairing code is the last part of a temporary address the kiosk dials once. */
 export const pairingPrefix = 'hallway-pair-';
@@ -63,9 +64,8 @@ let relayProblem = '';
 async function iceServers(): Promise<RTCIceServer[]> {
   if (relay && Date.now() - relay.fetchedAt < refreshRelayMs) return [stun, ...relay.servers];
   try {
-    const response = await fetch('/api/turn', { cache: 'no-store', signal: AbortSignal.timeout(5000) });
-    if (response.ok) relay = { servers: (await response.json()).iceServers, fetchedAt: Date.now() };
-    relayProblem = response.ok ? '' : `answered ${response.status}`;
+    relay = { servers: await requestRelay(), fetchedAt: Date.now() };
+    relayProblem = '';
   } catch (error) {
     // No relay this time; devices can still connect directly where the network allows.
     relayProblem = String(error);

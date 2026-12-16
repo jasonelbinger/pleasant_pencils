@@ -70,6 +70,7 @@
       <div class="row" style="justify-content:center">
         <button class="btn btn-primary" onclick={onUseThisComputer}><Icon name="monitor" size={16} />Use this computer</button>
         <button class="btn" onclick={beginPairing}>Try pairing again</button>
+        <a class="btn" href="/relay-setup">Set up relay</a>
       </div>
       {#if link.problem}<SupportDetails {...link.problem} />{/if}
     {:else if link.pairing?.state === 'failed'}
