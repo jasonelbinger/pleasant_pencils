@@ -1,10 +1,10 @@
 <script lang="ts">
   import ClassroomTransfer from '#lib/ClassroomTransfer.svelte';
   import SettingsTabs from '#lib/SettingsTabs.svelte';
-  import { account, exportAccount, importAccount } from '#lib/account.svelte.ts';
+  import { fullBackup, restoreFull } from '#lib/packtrackBackup.ts';
+  import { account, importAccount } from '#lib/account.svelte.ts';
   import Modal from '#lib/Modal.svelte';
-  import { dayKey, shortDate } from '#lib/passes.ts';
-  import { download } from '#lib/csv.ts';
+  import { shortDate } from '#lib/passes.ts';
   import Icon from '#lib/Icon.svelte';
   import { leaveTo } from '#lib/leaving.ts';
   import { onboarding, updateOnboarding } from '#lib/onboarding.svelte.ts';
@@ -16,9 +16,7 @@
     account.lastExportedAt ? Math.floor((Date.now() - new Date(account.lastExportedAt).getTime()) / 86_400_000) : null,
   );
 
-  function exportFile() {
-    download(`happy-hallways-${dayKey(new Date())}.json`, exportAccount(), 'application/json');
-  }
+  async function exportFile() {try {await fullBackup();error='';}catch(e){error=String(e);}}
 
   async function chooseFile(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -36,7 +34,7 @@
   function replaceEverything() {
     try {
       if (own === null) return;
-      importAccount(pending, own);
+      if(JSON.parse(pending).app==='packtrack')restoreFull(pending,own);else importAccount(pending,own);
       // Start fresh so the kiosk connection picks up the imported pairing.
       leaveTo('/');
     } catch (problem) {
@@ -53,20 +51,19 @@
       <p class="eyebrow">Settings</p>
       <h1>Your data</h1>
       <p class="muted">
-        Happy Hallways has no sign-in. Everything it knows lives in this browser on this computer, and if the browser's data
-        is cleared, it's gone. Download a backup now and then.
+        PackTrack has no sign-in. Everything it knows lives in this browser on this computer, and if the browser's data
+        is cleared, it's gone. Download full PackTrack backup now and then.
       </p>
     </div>
   </header>
 
-  <ClassroomTransfer />
   <section class="card">
     <div class="card-head">
       <div>
         <p class="eyebrow">Backup</p>
         <h2>Download a backup</h2>
         <p class="muted small">
-          One file with every class, student, pass, destination, your pass options and your kiosk pairing. It holds your
+          One file with every class, student, hall pass, pencil checkout, classroom profile, settings and kiosk pairing. It holds your
           students' full names, so keep it somewhere only you can open.
           {#if account.lastExportedAt}
             Last backed up {daysSinceExport === 0 ? 'today' : `${shortDate(account.lastExportedAt)}, ${daysSinceExport} ${daysSinceExport === 1 ? 'day' : 'days'} ago`}.
@@ -75,7 +72,7 @@
           {/if}
         </p>
       </div>
-      <button class="btn btn-primary" onclick={exportFile}><Icon name="download" size={16} />Download backup</button>
+      <button class="btn btn-primary" onclick={exportFile}><Icon name="download" size={16} />Download full backup</button>
     </div>
     {#if daysSinceExport === null || daysSinceExport > 7}
       <div class="notice-bar"><Icon name="alert-triangle" />It's been a while. A backup is the only copy outside this browser.</div>
@@ -101,6 +98,7 @@
   </section>
 
 
+  <ClassroomTransfer />
   <section class="card">
     <div>
       <p class="eyebrow">Getting started</p>
@@ -123,7 +121,7 @@
     <div class="dialog">
       <h2 id="replace-title">Replace everything?</h2>
       <p class="muted">
-        All the classes, students and passes in this browser will be replaced by the ones in the file. Anything not in
+        All the classes, students, passes and pencil records included in the backup will be replaced by the ones in the file. Anything not in
         the file will be lost.
       </p>
       <fieldset class="whose">

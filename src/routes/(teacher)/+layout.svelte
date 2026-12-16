@@ -127,7 +127,7 @@
   <div class="shell">
     {#if ready}<Sidebar />{:else}<aside class="sidebar"></aside>{/if}
     <main class="main" class:has-drawer={account.classes.length > 0 && page.url.pathname !== '/'}>
-      {#if running && (hallDue || pencilsDue)}<div class="notice-bar" role="status" style="margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px"><strong>Weekly backup reminder</strong><span>Save a copy of your classroom records before clearing browser data.</span>{#if hallDue}<a class="btn btn-small" href="/settings">Back up hall passes and rosters</a>{/if}{#if pencilsDue}<a class="btn btn-small" href="/pencils">Back up pencils</a>{/if}</div>{/if}
+      {#if running && (hallDue || pencilsDue)}<div class="notice-bar" role="status" style="margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px"><strong>Weekly backup reminder</strong><span>Save a copy of your classroom records before clearing browser data.</span><a class="btn btn-small" href="/settings">Download full PackTrack backup</a></div>{/if}
       {@render children()}
     </main>
   </div>
@@ -138,7 +138,7 @@
       {#if storage.full}
         <Toast icon="alert-triangle">
           <div class="update">
-            <span>This browser is out of room to save Happy Hallways. Download a backup now so nothing is lost.</span>
+            <span>This browser is out of room to save PackTrack. Download a backup now so nothing is lost.</span>
             <button class="btn btn-small btn-primary" onclick={() => download(`happy-hallways-${new Date().toISOString().slice(0, 10)}.json`, exportAccount(), 'application/json')}>Download backup</button>
           </div>
         </Toast>
@@ -146,7 +146,7 @@
       {#if updated.current}
         <Toast icon="sparkles">
           <div class="update">
-            <span>Happy Hallways has been updated. Refresh to get the newest version.</span>
+            <span>PackTrack has been updated. Refresh to get the newest version.</span>
             <button class="btn btn-small" onclick={() => leaveTo(location.href)}>Refresh</button>
           </div>
         </Toast>

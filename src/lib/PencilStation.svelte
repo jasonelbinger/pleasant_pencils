@@ -78,10 +78,7 @@
     const rows=[['Date','Class','Student','Time','Exception','Returned'],...report.map(l=>[l.day,l.className,l.name,l.at,l.extra?'Yes':'No',l.returned?'Yes':'No'])];
     download('pencil-history.csv',rows.map(r=>r.map(quote).join(',')).join('\n'),'text/csv');
   }
-  async function backupPencils() {
-    const saved=await write(d=>{d.lastBackupAt=new Date().toISOString();});
-    if(saved) download('packtrack-pencils-'+dayOf()+'.json',JSON.stringify($state.snapshot(data),null,2),'application/json');
-  }
+
   function download(name:string,content:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   async function teacherIssue(id:string) { choose(id); if(confirm('Issue one pencil to '+(chosen?displayName(chosen):'this student')+'?')) await borrow(true); }
 </script>
@@ -112,7 +109,7 @@
         {#if brand.welcome}<h2>{brand.welcome}</h2>{/if}<p>{brand.instructions || defaultBrand.instructions}</p><div class="names">{#each students as s (s.id)}<button onclick={()=>choose(s.id)}>{displayName(s)}</button>{/each}</div>
       {/if}
     {:else}
-      <section class="panel"><h2>Backups</h2><p>Keep copies of both your classroom and pencil records in an approved, secure location.</p><p class="muted">Pencil backup: {data.lastBackupAt ? new Date(data.lastBackupAt).toLocaleDateString() : 'Not downloaded yet'}</p><div class="actions"><button class="btn btn-primary" onclick={backupPencils}>Download pencil backup</button><a class="btn" href="/settings">Hall-pass and roster backup</a></div><p class="muted">PackTrack reminds you every seven days. Pencil backup restoration is not implemented yet.</p></section>
+      <section class="panel"><h2>Backups</h2><p>One backup includes hall passes, rosters, pencil history and classroom settings.</p><a class="btn btn-primary" href="/settings">Download full PackTrack backup</a></section>
       <section class="panel"><h2>Classroom profile</h2>
         <p class="muted">Each teacher sets up their own browser. These settings appear on both Pencil Station screens and stay on this device.</p>
         <form class="profile-form" onsubmit={saveBrand}>
@@ -159,12 +156,12 @@
         <div class="metrics"><div><strong>{report.length}</strong>Borrowed</div><div><strong>{summary.length}</strong>Borrowers</div><div><strong>{report.filter(l=>l.extra).length}</strong>Exceptions</div><div><strong>{report.filter(l=>l.returned).length}</strong>Returned</div></div>
         <h3>By class</h3>{#each account.classes as c}<p>{c.name}: {report.filter(l=>l.classId===c.id).length}</p>{/each}
         <h3>By student</h3>{#each summary as [id,s]}<p>{s.name}: {s.count} · {counts(data,id,clock).weekly} this week</p>{/each}
-        <div class="actions"><button class="btn" onclick={csv}>Export CSV</button><button class="btn" onclick={backupPencils}>Download pencil backup</button></div>
+        <div class="actions"><button class="btn" onclick={csv}>Export CSV</button><a class="btn" href="/settings">Full backup</a></div>
         <h3>Checkout history</h3>
         {#each [...report].reverse() as loan (loan.id)}
           <div class="history"><span>{loan.name} · {loan.className} · {loan.day}{loan.extra?' · Extra':''}</span><div class="actions"><button class="btn btn-small" onclick={()=>write(d=>{const l=d.loans.find(x=>x.id===loan.id);if(l)l.returned=!l.returned;})}>{loan.returned?'Undo return':'Mark returned'}</button><button class="btn btn-small" onclick={()=>{if(confirm('Void this checkout?'))void write(d=>{const l=d.loans.find(x=>x.id===loan.id);if(l)l.voided=true;});}}>Void</button></div></div>
         {:else}<p class="muted">No borrowing in this date range.</p>{/each}
-        <p class="muted">Returning a pencil records its return but does not reset the day's issue count. Pencil backups are separate from hall-pass backups.</p>
+        <p class="muted">Returning a pencil records its return but does not reset the day's issue count. The full PackTrack backup includes both.</p>
       </section>
     {/if}
   {/if}

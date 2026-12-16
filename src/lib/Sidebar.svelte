@@ -1,7 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
   import { account } from './account.svelte';
-  import BrandMark from './BrandMark.svelte';
   import HelpButton from './HelpButton.svelte';
   import Icon from './Icon.svelte';
   import SidebarClasses from './SidebarClasses.svelte';
@@ -21,7 +20,7 @@
 </script>
 
 <aside class="sidebar">
-  <a class="brand" href="/"><BrandMark />PackTrack</a>
+  <a class="brand" href="/"><img src="/wolf-lake.webp" alt="Wolf Lake Middle School" width="44" height="44" style="object-fit:contain"/>PackTrack</a>
 
   {#if account.classes.length}<StatusWidget />{/if}
 

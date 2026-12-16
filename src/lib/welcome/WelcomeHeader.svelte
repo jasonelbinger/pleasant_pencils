@@ -1,12 +1,11 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import BrandMark from '../BrandMark.svelte';
 
   let { children }: { children?: Snippet } = $props();
 </script>
 
 <header class="welcome-header">
-  <a class="wordmark" href="/welcome"><BrandMark size={34} />PackTrack</a>
+  <a class="wordmark" href="/welcome"><img src="/wolf-lake.webp" alt="Wolf Lake Middle School" width="64" height="64" style="object-fit:contain"/>PackTrack</a>
   <nav aria-label="Site">{@render children?.()}</nav>
 </header>
 
