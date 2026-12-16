@@ -19,6 +19,8 @@ import { newId } from './passes';
 import { createPeer, keepAlive, leaveServerSoon, pairingPrefix, rejoinServer } from './peer';
 import { perform } from './door.svelte';
 import type { KioskMessage, LaptopMessage } from './types';
+import { pencilView, checkoutPencil } from './pencil-service';
+import { pencilKey } from './pencils';
 
 /**
  * The laptop's end of the kiosk connection. The two devices talk directly
@@ -116,9 +118,15 @@ export function kioskState(): { text: string; dot: '' | 'live' | 'warn' } {
 let pushTimer = 0;
 function pushSetup() {
   clearTimeout(pushTimer);
-  pushTimer = window.setTimeout(() => send(kioskConnection, { type: 'setup', setup: doorSetup() }), 150);
+  pushTimer = window.setTimeout(() => {send(kioskConnection, { type: 'setup', setup: doorSetup() });pushPencils();}, 150);
 }
 onSave(pushSetup);
+function pushPencils(){send(kioskConnection,{type:'pencil-view',view:pencilView()});}
+if(typeof window!=='undefined'){
+  window.addEventListener(pencilKey,pushPencils);
+  window.addEventListener('storage',event=>{if(event.key===pencilKey)pushPencils();});
+}
+
 
 /**
  * Another tab changed the Account. If this tab is the one holding the
@@ -217,11 +225,18 @@ function acceptCurrent(connection: DataConnection) {
     link.status = 'live';
     markKioskSeen();
     send(connection, { type: 'setup', setup: doorSetup() });
+    pushPencils();
     settleServer();
   });
   connection.on('data', (data) => {
     const message = data as KioskMessage;
     markKioskSeen();
+    if(connection!==kioskConnection)return;
+    if(message.type==='pencil-view-request')pushPencils();
+    if(message.type==='pencil-checkout'){
+      const request=message.request;
+      void checkoutPencil(request).then(result=>{send(connection,{type:'pencil-result',result});pushPencils();});
+    }
     if (message.type === 'act') {
       // A kiosk that hasn't heard about a merge may still tap the merged-away student.
       const action = 'studentId' in message.action ? { ...message.action, studentId: keptStudentId(message.action.studentId) } : message.action;

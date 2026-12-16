@@ -16,11 +16,12 @@
   import ControlDrawer from '#lib/ControlDrawer.svelte';
   import { keepAwake } from '#lib/wakeLock.ts';
   import { mergeSuggestions } from '#lib/merge.ts';
-  import { read as readPencils, pencilKey } from '#lib/pencils.ts';
+  import { read as readPencils, pencilKey, openSupplyReminders } from '#lib/pencils.ts';
   let pencilBackup = $state<string | undefined>(undefined);
   let hasPencils = $state(false);
+  let supplyReminders=$state(0);
   let backupClock = $state(Date.now());
-  function backupStatus() { try { const d=readPencils(); pencilBackup=d.lastBackupAt; hasPencils=d.loans.length>0 || !!localStorage.getItem(pencilKey); } catch { hasPencils=true; } }
+  function backupStatus() { try { const d=readPencils(); pencilBackup=d.lastBackupAt; supplyReminders=openSupplyReminders(d).length; hasPencils=d.loans.length>0 || !!localStorage.getItem(pencilKey); } catch { hasPencils=true; } }
   onMount(()=>{ backupStatus(); const tick=setInterval(()=>{backupClock=Date.now();backupStatus();},60000); window.addEventListener(pencilKey,backupStatus); window.addEventListener('storage',backupStatus); return ()=>{clearInterval(tick);window.removeEventListener(pencilKey,backupStatus);window.removeEventListener('storage',backupStatus);}; });
   function backupDue(at?:string) { return !at || !Number.isFinite(Date.parse(at)) || backupClock-Date.parse(at)>=7*86400000; }
   const hallDue=$derived(account.classes.length>0 && backupDue(account.lastExportedAt));
@@ -161,6 +162,7 @@
           </div>
         </Toast>
       {/if}
+      {#if supplyReminders && page.url.pathname !== '/pencils'}<Toast icon="pencil"><div class="update"><span>{supplyReminders} parent supply contact {supplyReminders===1?'reminder':'reminders'}</span><a class="btn btn-small" href="/pencils">Review</a></div></Toast>{/if}
       <!-- Needs you: Requests, Overdue Reminders and No passes, on every page, at the very bottom of the corner. -->
       {#if account.classes.length}<ControlDrawer />{/if}
     </div>

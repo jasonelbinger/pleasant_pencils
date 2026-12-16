@@ -486,6 +486,8 @@ export type OfflineArrival = { classId: string; studentId: string; at: string };
 
 /** Messages that travel between the kiosk and the laptop. */
 export type KioskMessage =
+  | { type: 'pencil-checkout'; request: import('./pencils').PencilRequest }
+  | { type: 'pencil-view-request' }
   | { type: 'act'; action: DoorAction }
   | { type: 'returns'; returns: OfflineReturn[] }
   | { type: 'arrivals'; arrivals: OfflineArrival[] }
@@ -505,6 +507,8 @@ export type DoorNoticeMessage = {
 };
 
 export type LaptopMessage =
+  | { type: 'pencil-view'; view: import('./pencils').PencilView | null }
+  | { type: 'pencil-result'; result: import('./pencils').PencilResult }
   | { type: 'paired'; laptopPeerId: string; kioskId: string; secret: string; setup: DoorSetup }
   | { type: 'setup'; setup: DoorSetup }
   | { type: 'notice'; notice: DoorNoticeMessage; seconds: number }

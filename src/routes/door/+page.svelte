@@ -52,6 +52,8 @@
     whenPassesOpen,
   } from '#lib/door.svelte.ts';
   import BrandMark from '#lib/BrandMark.svelte';
+  import PairedPencilStation from '#lib/PairedPencilStation.svelte';
+  let showPencils=$state(false);
   import DestinationIcon from '#lib/DestinationIcon.svelte';
   import Icon from '#lib/Icon.svelte';
   import { askBeforeLeaving, leaveTo } from '#lib/leaving.ts';
@@ -431,6 +433,10 @@
       {/if}
     </header>
 
+    {#if paired && cls}
+      <div style="display:flex;justify-content:center;gap:10px;padding:10px"><button class="door-btn" class:primary={!showPencils} onclick={()=>showPencils=false}>Hall passes</button><button class="door-btn" class:primary={showPencils} onclick={()=>showPencils=true}>✎ Pencil Station</button></div>
+      {#if showPencils}<PairedPencilStation />{/if}
+    {/if}
     {#if cls && blocked}
       <div class="no-pass" role="status">
         <Icon name="ban" size={34} />

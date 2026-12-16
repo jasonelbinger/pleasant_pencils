@@ -1,0 +1,32 @@
+import { account, classStudents, findClass, asksForPins } from './account.svelte';
+import { displayName } from './roster';
+import { read, change, available, blocked, rulesFor, dayOf, recordSupplyReminder, type PencilView, type PencilRequest, type PencilResult } from './pencils';
+export function pencilView(): PencilView | null {
+  try {
+    const classId=account.activeClass?.id;
+    if(!classId)return null;
+    const d=read(), r=rulesFor(d,classId);
+    return {classId,available:available(d,classId),enabled:d.enabled,paused:r.paused,pins:r.pins||asksForPins(findClass(classId))};
+  }catch{return null;}
+}
+export async function checkoutPencil(req:PencilRequest, override=false):Promise<PencilResult>{
+  try{
+    if(!req || typeof req.id!=='string'||req.id.length>80||typeof req.studentId!=='string'||typeof req.classId!=='string'||typeof req.pin!=='string'||req.pin.length>8)throw Error('Invalid checkout.');
+    await change(d=>{
+      const previous=d.loans.find(l=>l.id===req.id);
+      if(previous){if(previous.studentId!==req.studentId||previous.classId!==req.classId||previous.voided)throw Error('Checkout is no longer valid.');return;}
+      const cls=findClass(req.classId);
+      const student=classStudents(cls).find(s=>s.id===req.studentId&&s.status==='current');
+      if(!cls||!student||account.activeClass?.id!==cls.id)throw Error('The class changed. Choose your name again.');
+      const r=rulesFor(d,cls.id);
+      if(!override&&(r.pins||asksForPins(cls))&&(!student.pin||req.pin!==student.pin))throw Error('Enter your student PIN or ask your teacher.');
+      const reason=blocked(d,cls.id,student.id);
+      if(reason && !(reason==='You have reached your borrowing allowance.'&&(override||r.action==='warn')))throw Error(reason);
+      const at=new Date();
+      const loan={id:req.id,studentId:student.id,classId:cls.id,name:displayName(student),className:cls.name,at:at.toISOString(),day:dayOf(at),extra:!!reason};
+      d.loans.push(loan);
+      recordSupplyReminder(d,loan,at);
+    });
+    return {id:req.id,ok:true,message:'Take one pencil. Thank you!'};
+  }catch(e){return {id:req?.id??'',ok:false,message:e instanceof Error?e.message:'Checkout failed. Ask your teacher.'};}
+}

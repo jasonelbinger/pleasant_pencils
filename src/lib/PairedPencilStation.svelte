@@ -1,0 +1,47 @@
+<script lang="ts">
+  import {onMount} from 'svelte';
+  import {activeDoorClass,reachesTeacher,kioskPencils,requestPencilView,requestKioskPencil} from './door.svelte';
+  import type {PencilRequest} from './pencils';
+  let selected=$state('');
+  let pin=$state('');
+  let message=$state('');
+  let pending=$state<PencilRequest|null>(null);
+  let waiting=$state(false);
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  const cls=$derived(activeDoorClass());
+  const view=$derived(kioskPencils.view?.classId===cls?.id?kioskPencils.view:null);
+  const student=$derived(cls?.students.find(s=>s.id===selected));
+  onMount(()=>{requestPencilView();const tick=setInterval(requestPencilView,15000);return()=>{clearInterval(tick);clearTimeout(timer);};});
+  $effect(()=>{const result=kioskPencils.result;if(!pending||result?.id!==pending.id)return;clearTimeout(timer);waiting=false;pending=null;message=result.message;selected='';pin='';});
+  $effect(()=>{if(selected&&!student&&!pending){selected='';pin='';message='';}});
+  function send(){
+    if(waiting||!cls||!student||!view||!reachesTeacher())return;
+    const request=pending??{id:crypto.randomUUID(),classId:cls.id,studentId:student.id,pin};
+    if(!requestKioskPencil(request)){message='Teacher computer is not connected.';return;}
+    pending=request;waiting=true;message='Checking with your teacher’s computer…';
+    timer=setTimeout(()=>{waiting=false;message='No reply yet. Retry this same checkout before taking a pencil.';},10000);
+  }
+</script>
+<section class="pencil-box" aria-label="Pencil Station">
+  <header><div><h2>✎ Pencil Station</h2><p>Tap your name to borrow a pencil.</p></div>{#if view}<strong>{view.available} available</strong>{/if}</header>
+  {#if message}<p role="status" class="notice">{message}</p>{/if}
+  {#if pending}
+    <p>{waiting?'Waiting for confirmation.':'If the connection returns, retry to check the original transaction.'}</p>
+    <button class="btn" disabled={waiting||!reachesTeacher()} onclick={send}>Retry checkout</button>
+    <button class="btn" disabled={waiting} onclick={()=>{pending=null;selected='';pin='';message='Ask your teacher to verify the last checkout before taking a pencil.';}}>Ask teacher instead</button>
+  {:else if !reachesTeacher() || !view}<p>Waiting for the teacher computer. Ask your teacher if you need a pencil.</p>
+  {:else if !view.enabled||view.paused}<p>Pencil borrowing is paused.</p>
+  {:else if student}
+    <h3>{student.name}</h3>
+    {#if view.pins}<label>Student PIN<input type="password" inputmode="numeric" maxlength="8" autocomplete="off" bind:value={pin}/></label>{/if}
+    <button class="btn btn-primary" disabled={!view.available} onclick={send}>Borrow one pencil</button>
+    <button class="btn" onclick={()=>{selected='';pin='';message='';}}>Cancel</button>
+  {:else if !view.available}<p>No pencils available. Please see your teacher.</p>
+  {:else}
+    <div class="pencil-names">{#each cls?.students??[] as s (s.id)}<button class="btn" onclick={()=>{selected=s.id;pin='';message='';}}>{s.name}</button>{/each}</div>
+  {/if}
+</section>
+<style>
+  .pencil-box{margin:16px auto;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);display:grid;gap:12px;width:min(920px,95%)}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h2,h3,p{margin:0}header strong{font-size:20px;color:var(--accent)}.pencil-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.pencil-names button{min-height:48px}.notice{padding:10px;border:1px solid var(--border);border-radius:8px}label{display:grid;gap:5px;max-width:220px}
+</style>

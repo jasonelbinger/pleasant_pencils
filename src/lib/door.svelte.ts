@@ -920,6 +920,14 @@ let peer: Peer | null = null;
 let connection: DataConnection | null = null;
 let retryTimer = 0;
 
+export const kioskPencils=$state({view:null as import('./pencils').PencilView|null,result:null as import('./pencils').PencilResult|null});
+export function requestPencilView(){send({type:'pencil-view-request'});}
+export function requestKioskPencil(request:import('./pencils').PencilRequest){
+  if(!reachesTeacher()||!connection?.open)return false;
+  kioskPencils.result=null;
+  send({type:'pencil-checkout',request});
+  return true;
+}
 function send(message: KioskMessage) {
   if (connection?.open) connection.send(message);
 }
@@ -947,6 +955,8 @@ export function receive(message: LaptopMessage) {
   const device = door.device;
   if (!device) return;
   if (message.type === 'setup') adoptSetup(device, message.setup);
+  if(message.type==='pencil-view')kioskPencils.view=message.view;
+  if(message.type==='pencil-result')kioskPencils.result=message.result;
   if (message.type === 'notice') showNotice(message.notice, message.seconds);
   if (message.type === 'returns-received') {
     device.returns = device.returns.filter((back) => !message.passIds.includes(back.passId));
@@ -980,6 +990,7 @@ function dial() {
   attempt.on('open', () => {
     keepAlive(attempt);
     door.status = 'live';
+    requestPencilView();
     // The kiosk only ever dials, so once linked it needs nothing more from the matchmaking server.
     const linked = peer;
     if (linked) leaveServerSoon(linked, () => connection === attempt && attempt.open);

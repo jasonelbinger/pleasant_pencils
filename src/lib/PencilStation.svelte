@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import { account, classStudents, findClass, asksForPins } from '#lib/account.svelte.ts';
   import { displayName } from '#lib/roster.ts';
-  import { pencilKey, fresh, read, change, dayOf, monday, rulesFor, available, blocked, counts, liveLoans, defaultBrand, type ClassroomBrand, type Rules } from '#lib/pencils.ts';
+  import { pencilKey, fresh, read, change, dayOf, monday, rulesFor, available, counts, liveLoans, openSupplyReminders, defaultBrand, type ClassroomBrand, type Rules } from '#lib/pencils.ts';
+  import { checkoutPencil } from '#lib/pencil-service.ts';
   let { teacher = false }: { teacher?: boolean } = $props();
   let data = $state(fresh());
   let ready = $state(false);
@@ -54,17 +55,13 @@
   async function write(fn:Parameters<typeof change>[0]) { try {data=await change(fn); return true;} catch(e){error=e instanceof Error?e.message:String(e);return false;} }
   async function borrow(override=false) {
     if(pending || !ready || !chosen || !cls) return;
-    const student=chosen, classId=cls.id, className=cls.name, enteredPin=pin;
+    const student=chosen, classId=cls.id, enteredPin=pin;
     pending=true; message=''; error='';
-    const success=await write(d=>{
-      if(account.activeClass?.id!==classId || !classStudents(findClass(classId)).some(s=>s.id===student.id && s.status==='current')) throw new Error('The class changed. Choose your name again.');
-      const r=rulesFor(d,classId);
-      if(!override && (r.pins || asksForPins(cls)) && (!student.pin || enteredPin!==student.pin)) throw new Error('Enter your student PIN, or ask your teacher.');
-      const reason=blocked(d,classId,student.id);
-      const allowance=reason==='You have reached your borrowing allowance.';
-      if(reason && !(allowance && (override || r.action==='warn'))) throw new Error(reason);
-      d.loans.push({id:crypto.randomUUID(),studentId:student.id,classId,name:displayName(student),className,at:new Date().toISOString(),day:dayOf(),extra:!!reason});
-    });
+    const result=await checkoutPencil({id:crypto.randomUUID(),studentId:student.id,classId,pin:enteredPin},override);
+    const success=result.ok;
+    if(!success)error=result.message;
+    refresh();
+    if(!success)error=result.message;
     pending=false;
     if(success){selected='';pin='';message='Take one pencil. Thank you!';}
   }
@@ -127,6 +124,11 @@
           <p class="muted">Use an approved school image. <a href="https://wolflakems.ocps.net/athletics-home" target="_blank" rel="noopener noreferrer">Wolf Lake athletics logo source</a>. This is an independent classroom tool, not an official district service.</p>
           <div class="actions"><button class="btn btn-primary" type="submit">Save classroom profile</button><button class="btn" type="button" onclick={()=>{brandDraft={...data.brand};brandDirty=false;}}>Discard changes</button></div>
         </form>
+      </section>
+      <section class="panel"><h2>Parent contact reminders</h2><p class="muted">When a student reaches a daily, weekly or monthly allowance, a reminder appears here. One per student per week. No messages are sent automatically.</p>
+        {#each openSupplyReminders(data) as reminder (reminder.id)}
+          <div class="history"><div><strong>{reminder.name} · {reminder.className}</strong><p>{reminder.reason} · {reminder.day}</p><p>Contact parent/guardian about pencil supplies.</p></div><button class="btn" onclick={()=>write(d=>{const r=d.reminders?.find(x=>x.id===reminder.id);if(r)r.contacted=new Date().toISOString();})}>Mark contacted</button></div>
+        {:else}<p>No pending supply reminders.</p>{/each}
       </section>
       <section class="panel"><h2>Borrowing settings</h2>
         <label class="check"><input type="checkbox" checked={data.enabled} onchange={e=>{const enabled=e.currentTarget.checked;void write(d=>{d.enabled=enabled;});}}/> Enable Pencil Station</label>

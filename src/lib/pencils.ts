@@ -4,14 +4,16 @@ export type Rules = { cap: number; daily: number; weekly: number; monthly: numbe
 export type Loan = { id: string; studentId: string; classId: string; name: string; className: string; at: string; day: string; extra: boolean; returned?: boolean; voided?: boolean };
 export type ClassroomBrand = { school: string; teacher: string; room: string; subject: string; welcome: string; instructions: string; color: string; logo: string };
 export const defaultBrand: ClassroomBrand = { school: 'Wolf Lake Middle School', teacher: '', room: '', subject: '', welcome: 'Welcome, Wolfpack!', instructions: 'Tap your name to borrow one pencil.', color: '#1746a2', logo: '/wolf-lake.webp' };
-export type PencilData = { lastBackupAt?: string; brand: ClassroomBrand; enabled: boolean; rules: Rules; classes: Record<string, Partial<Rules>>; exceptions: Record<string, number>; supply: Record<string, number>; loans: Loan[] };
+export type SupplyReminder = { id: string; studentId: string; name: string; className: string; day: string; reason: string; loanId: string; contacted?: string };
+export type PencilData = { reminders?: SupplyReminder[]; lastBackupAt?: string; brand: ClassroomBrand; enabled: boolean; rules: Rules; classes: Record<string, Partial<Rules>>; exceptions: Record<string, number>; supply: Record<string, number>; loans: Loan[] };
 export const defaults: Rules = { cap: 10, daily: 1, weekly: 3, monthly: 0, action: 'approval', paused: false, pins: false };
-export function fresh(): PencilData { return { brand: {...defaultBrand}, enabled: true, rules: {...defaults}, classes: {}, exceptions: {}, supply: {}, loans: [] }; }
+export function fresh(): PencilData { return { reminders: [], brand: {...defaultBrand}, enabled: true, rules: {...defaults}, classes: {}, exceptions: {}, supply: {}, loans: [] }; }
 export function read(): PencilData {
   const raw = localStorage.getItem(pencilKey);
   if (!raw) return fresh();
   const data = JSON.parse(raw) as PencilData;
   if (!data || !Array.isArray(data.loans) || !data.rules || !data.classes || !data.exceptions || !data.supply) throw new Error('Pencil records cannot be read. Do not overwrite them.');
+  data.reminders ??= [];
   data.brand = {...defaultBrand, ...data.brand};
   return data;
 }
@@ -46,4 +48,26 @@ export async function change(fn: (data: PencilData)=>void): Promise<PencilData> 
     window.dispatchEvent(new Event(pencilKey));
     return data;
   });
+}
+
+export type PencilView = { classId: string; available: number; enabled: boolean; paused: boolean; pins: boolean };
+export type PencilRequest = { id: string; classId: string; studentId: string; pin: string };
+export type PencilResult = { id: string; ok: boolean; message: string };
+/** One reminder per student per week, at the moment a configured allowance is reached. */
+export function recordSupplyReminder(data: PencilData, loan: Loan, at = new Date()) {
+  const r=rulesFor(data,loan.classId), c=counts(data,loan.studentId,at), weekly=data.exceptions[loan.studentId]??r.weekly;
+  const reasons:string[]=[];
+  if(r.daily>0 && c.daily>=r.daily) reasons.push(c.daily+'/'+r.daily+' today');
+  if(weekly>0 && c.weekly>=weekly) reasons.push(c.weekly+'/'+weekly+' this week');
+  if(r.monthly>0 && c.monthly>=r.monthly) reasons.push(c.monthly+'/'+r.monthly+' this month');
+  if(!reasons.length)return;
+  const reminders=data.reminders??=[];
+  const id=loan.studentId+'|'+monday(at);
+  const existing=reminders.find(x=>x.id===id);
+  if(existing && !data.loans.some(l=>l.id===existing.loanId && l.voided))return;
+  if(existing) reminders.splice(reminders.indexOf(existing),1);
+  reminders.push({id,studentId:loan.studentId,name:loan.name,className:loan.className,day:loan.day,reason:reasons.join(', '),loanId:loan.id});
+}
+export function openSupplyReminders(data:PencilData) {
+  return (data.reminders??[]).filter(r=>!r.contacted && data.loans.some(l=>l.id===r.loanId&&!l.voided));
 }
