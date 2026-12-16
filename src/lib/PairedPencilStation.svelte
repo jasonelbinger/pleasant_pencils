@@ -24,7 +24,16 @@
   }
 </script>
 <section class="pencil-box" aria-label="Pencil Station">
-  <header><div><h2>✎ Pencil Station</h2><p>Tap your name to borrow a pencil.</p></div>{#if view}<strong>{view.available} available</strong>{/if}</header>
+  <header><div><h2>✎ Pencil Station</h2><p>Tap your name to borrow a pencil.</p></div>{#if view && reachesTeacher()}<strong>{view.available} available</strong>{/if}</header>
+  {#if view?.stats && reachesTeacher()}
+    <div class="pencil-stats" aria-label="Class pencil statistics">
+      <div><span>Available today</span><strong>{view.available} / {view.stats.supply}</strong></div>
+      <div><span>Borrowed today</span><strong>{view.stats.borrowedToday}</strong></div>
+      <div><span>Borrowed this week</span><strong>{view.stats.borrowedWeek}</strong></div>
+      <div><span>Today's pencils returned</span><strong>{view.stats.returnedToday}</strong></div>
+    </div>
+    <div class="supply-meter" aria-label="Daily pencil supply remaining"><div style:width={Math.min(100,100*view.available/Math.max(1,view.stats.supply))+'%'}></div></div>
+  {/if}
   {#if message}<p role="status" class="notice">{message}</p>{/if}
   {#if pending}
     <p>{waiting?'Waiting for confirmation.':'If the connection returns, retry to check the original transaction.'}</p>
@@ -45,4 +54,5 @@
 <style>
   .pencil-box{margin:16px auto;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);display:grid;gap:12px;width:min(920px,95%)}
   header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h2,h3,p{margin:0}header strong{font-size:20px;color:var(--accent)}.pencil-names{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}.pencil-names button{min-height:48px}.notice{padding:10px;border:1px solid var(--border);border-radius:8px}label{display:grid;gap:5px;max-width:220px}
+  .pencil-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.pencil-stats>div{border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;gap:4px}.pencil-stats span{font-size:13px;color:var(--muted)}.pencil-stats strong{font-size:26px;font-variant-numeric:tabular-nums}.supply-meter{height:10px;border-radius:10px;background:var(--surface-sunk);overflow:hidden}.supply-meter>div{height:100%;background:var(--accent);border-radius:10px}
 </style>

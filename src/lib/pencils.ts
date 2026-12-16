@@ -50,7 +50,7 @@ export async function change(fn: (data: PencilData)=>void): Promise<PencilData> 
   });
 }
 
-export type PencilView = { classId: string; available: number; enabled: boolean; paused: boolean; pins: boolean };
+export type PencilView = { classId: string; available: number; enabled: boolean; paused: boolean; pins: boolean; stats?: { supply: number; borrowedToday: number; borrowedWeek: number; returnedToday: number } };
 export type PencilRequest = { id: string; classId: string; studentId: string; pin: string };
 export type PencilResult = { id: string; ok: boolean; message: string };
 /** One reminder per student per week, at the moment a configured allowance is reached. */

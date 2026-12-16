@@ -411,9 +411,9 @@
     <header class="door-head">
       <div>
         <p class="door-eyebrow">{cls?.name ?? 'Happy Hallways'}</p>
-        <h1>{cls || !following ? 'Tap your name' : 'No class right now'}</h1>
+        <h1>{paired && cls && showPencils ? 'Borrow a pencil' : cls || !following ? 'Tap your name' : 'No class right now'}</h1>
       </div>
-      {#if setup()?.room}
+      {#if setup()?.room && !(paired && cls && showPencils)}
         <!-- Students can join this class on their own device with this code (docs/adr/0019). -->
         <div class="door-room"><RoomCode code={setup()!.room!.code} size="small" /></div>
       {/if}
@@ -437,6 +437,7 @@
       <div style="display:flex;justify-content:center;gap:10px;padding:10px"><button class="door-btn" class:primary={!showPencils} onclick={()=>showPencils=false}>Hall passes</button><button class="door-btn" class:primary={showPencils} onclick={()=>showPencils=true}>✎ Pencil Station</button></div>
       <div hidden={!showPencils}><PairedPencilStation /></div>
     {/if}
+    {#if !(paired && cls && showPencils)}
     {#if cls && blocked}
       <div class="no-pass" role="status">
         <Icon name="ban" size={34} />
@@ -537,6 +538,7 @@
       </main>
     {/if}
 
+    {/if}
     <button class="teacher-btn" onclick={openTeacher}><Icon name="lock" size={15} />Teacher</button>
   {/if}
 

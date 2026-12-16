@@ -1,12 +1,15 @@
 import { account, classStudents, findClass, asksForPins } from './account.svelte';
 import { displayName } from './roster';
-import { read, change, available, blocked, rulesFor, dayOf, recordSupplyReminder, type PencilView, type PencilRequest, type PencilResult } from './pencils';
+import { read, change, available, blocked, rulesFor, dayOf, monday, liveLoans, recordSupplyReminder, type PencilView, type PencilRequest, type PencilResult } from './pencils';
 export function pencilView(): PencilView | null {
   try {
     const classId=account.activeClass?.id;
     if(!classId)return null;
     const d=read(), r=rulesFor(d,classId);
-    return {classId,available:available(d,classId),enabled:d.enabled,paused:r.paused,pins:r.pins||asksForPins(findClass(classId))};
+    const at=new Date(), day=dayOf(at), week=monday(at);
+    const loans=liveLoans(d).filter(l=>l.classId===classId && l.day<=day);
+    const today=loans.filter(l=>l.day===day);
+    return {classId,available:available(d,classId,at),enabled:d.enabled,paused:r.paused,pins:r.pins||asksForPins(findClass(classId)),stats:{supply:r.cap+(d.supply[classId+'|'+day]??0),borrowedToday:today.length,borrowedWeek:loans.filter(l=>l.day>=week).length,returnedToday:today.filter(l=>l.returned).length}};
   }catch{return null;}
 }
 export async function checkoutPencil(req:PencilRequest, override=false):Promise<PencilResult>{
