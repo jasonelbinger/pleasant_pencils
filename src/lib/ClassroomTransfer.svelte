@@ -2,7 +2,7 @@
   import { onDestroy } from 'svelte';
   import type { Peer, DataConnection } from 'peerjs';
   import { createPeer } from '#lib/peer.ts';
-  import { account, exportAccount, importAccount } from '#lib/account.svelte.ts';
+  import { exportAccount, importAccount } from '#lib/account.svelte.ts';
   import { read, pencilKey, defaultBrand } from '#lib/pencils.ts';
   import QrCode from '#lib/QrCode.svelte';
   let code=$state(''), incoming=$state(''), status=$state(''), busy=$state(false), expires=$state(0);
