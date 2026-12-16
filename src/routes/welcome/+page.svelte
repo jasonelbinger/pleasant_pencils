@@ -1,7 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { account } from '#lib/account.svelte.ts';
-  import { siteUrl } from '#lib/guides.ts';
   import Icon from '#lib/Icon.svelte';
   import { onboarding } from '#lib/onboarding.svelte.ts';
   import SiteFooter from '#lib/SiteFooter.svelte';
@@ -18,20 +17,18 @@
   onMount(() => (running = true));
   const returning = $derived(running && (onboarding.welcomed || account.classes.length > 0));
 
-  const title = 'Happy Hallways · A free digital hall pass for classrooms';
+  const title = 'PackTrack · The Wolfpack classroom hub';
   const description =
-    'A free digital hall pass for teachers. Students take a pass at a kiosk by the door, and you see who’s out and how much class each student misses.';
-  const url = `${siteUrl}/welcome`;
-  const image = `${siteUrl}/og-image.png`;
+    'A teacher-created classroom hub for digital hall passes and pencil borrowing.';
+  const url = 'https://packtrack-kbb2.onrender.com/welcome';
 
   // What search engines read about the app. "<" is escaped so the text can't end the script tag early.
   const structuredData = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
-    name: 'Happy Hallways',
+    name: 'PackTrack',
     url,
     description,
-    image,
     applicationCategory: 'EducationalApplication',
     operatingSystem: 'Any',
     browserRequirements: 'Requires a modern web browser',
@@ -45,13 +42,10 @@
   <meta name="description" content={description} />
   <link rel="canonical" href={url} />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Happy Hallways" />
+  <meta property="og:site_name" content="PackTrack" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={url} />
-  <meta property="og:image" content={image} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   {@html `<script type="application/ld+json">${structuredData}</script>`}
 </svelte:head>
@@ -68,18 +62,17 @@
   <main>
     <section class="hero">
       <div class="copy">
-        <p class="welcome-eyebrow">The hall pass, without the paper</p>
-        <h1>Know who’s out of your room, at a glance.</h1>
+        <p class="welcome-eyebrow">Wolf Lake Middle School · Classroom hub</p>
+        <h1>Hall passes. Pencils. One classroom hub.</h1>
         <p class="lede">
-          Students sign themselves out and back in at a kiosk by the door. You see who’s out, where they went, and how
-          much class each student misses, without stopping your lesson.
+          Students sign out for bathroom passes or borrow pencils with a tap. Teachers manage limits, track activity and keep lessons moving.
         </p>
         <a class="cta" href="/welcome/tour">Get started <Icon name="arrow-right" size={18} /></a>
         <p class="fineprint">
-          <strong>Free forever.</strong> Runs in your browser. Nothing to install, no account to make.
+          <strong>Free classroom tool.</strong> Runs in your browser. No account required.
         </p>
       </div>
-      <StepArt step="kiosk" />
+      <div class="feature-preview"><StepArt step="kiosk" /><div class="pencil-preview"><Icon name="pencil" size={24}/><div><strong>Pencil Station</strong><p>8 of 10 pencils available · Sample class</p></div></div></div>
     </section>
 
     <section class="band" id="how-it-works" aria-labelledby="how-heading">
@@ -112,8 +105,7 @@
           <p class="welcome-eyebrow">Private by default</p>
           <h2 id="local-heading">Everything stays in your classroom.</h2>
           <p>
-            Your classes and passes are saved in your own browser, never uploaded anywhere. There’s no account, no
-            tracking and no ads, and for each student we keep only a first name and a few letters of the last.
+            Your classroom records are saved in your browser. Student screens show shortened names. Download regular backups, and use encrypted transfer to copy your classroom to another computer.
           </p>
         </div>
         <a class="cta secondary" href="/welcome/tour">Get started <Icon name="arrow-right" size={18} /></a>
@@ -125,10 +117,11 @@
 </div>
 
 <style>
+  .feature-preview { display:grid; gap:14px; min-width:0; } .pencil-preview { display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #bacce9;background:white;color:#1746a2;border-radius:16px; } .pencil-preview p { margin:4px 0 0;color:#465575;font-size:14px; } 
   .landing {
     min-height: 100vh;
     background:
-      radial-gradient(circle at 88% 6%, rgb(251 191 36 / 18%), transparent 26rem),
+      radial-gradient(circle at 88% 6%, rgb(23 70 162 / 12%), transparent 26rem),
       linear-gradient(180deg, #fffdf8 0%, var(--bg) 70%);
   }
 

@@ -246,10 +246,10 @@
   <div class="page">
     <header class="page-head">
       <div>
-        <p class="eyebrow">Welcome to Happy Hallways</p>
+        <p class="eyebrow">Welcome to PackTrack</p>
         <h1>Start with your first class</h1>
         <p class="muted">
-          Happy Hallways keeps track of who is out of your room, where they went and for how long. Everything stays on this
+          PackTrack keeps track of hall passes and pencil borrowing. Everything stays on this
           computer. There's nothing to sign up for.
         </p>
       </div>

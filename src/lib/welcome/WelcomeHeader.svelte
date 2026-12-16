@@ -6,7 +6,7 @@
 </script>
 
 <header class="welcome-header">
-  <a class="wordmark" href="/welcome"><BrandMark size={34} />Happy Hallways</a>
+  <a class="wordmark" href="/welcome"><BrandMark size={34} />PackTrack</a>
   <nav aria-label="Site">{@render children?.()}</nav>
 </header>
 

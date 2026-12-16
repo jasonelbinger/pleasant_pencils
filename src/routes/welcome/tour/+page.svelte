@@ -24,7 +24,7 @@
   }
 </script>
 
-<svelte:head><title>Get started · Happy Hallways</title></svelte:head>
+<svelte:head><title>Get started · PackTrack</title></svelte:head>
 
 <svelte:window
   onkeydown={(event) => {

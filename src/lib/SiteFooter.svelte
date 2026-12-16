@@ -1,7 +1,7 @@
 <footer class="site-footer">
   <a class="credit" href="https://teacher.dev" target="_blank" rel="noopener noreferrer">
     <img src="/edtechathon-logo.svg" alt="" width="24" height="24" />
-    Built by teacher.dev
+    Based on Happy Hallways by teacher.dev
   </a>
   <a href="/guides">guides</a>
   <a href="/about">about</a>

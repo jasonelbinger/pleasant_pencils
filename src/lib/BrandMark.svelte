@@ -1,26 +1,2 @@
-<script lang="ts">
-  /** The Happy Hallways logo: a sun. The favicon in app.html is the same drawing. */
-  let { size = 30 }: { size?: number } = $props();
-</script>
-
-<svg
-  class="brand-sun"
-  xmlns="http://www.w3.org/2000/svg"
-  width={size}
-  height={size}
-  viewBox="0 0 32 32"
-  aria-hidden="true"
-  focusable="false"
->
-  <g stroke="var(--sun-ray)" stroke-width="2.4" stroke-linecap="round">
-    <path d="M16 2.5v3.5M16 26v3.5M2.5 16H6M26 16h3.5M6.5 6.5l2.5 2.5M23 23l2.5 2.5M6.5 25.5 9 23M23 9l2.5-2.5" />
-  </g>
-  <circle cx="16" cy="16" r="8.5" fill="var(--sun)" />
-</svg>
-
-<style>
-  .brand-sun {
-    display: block;
-    flex: 0 0 auto;
-  }
-</style>
+<script lang="ts">let { size = 30 }: {size?:number} = $props();</script>
+<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false" style="flex:none;display:block"><rect width="32" height="32" rx="8" fill="#1746a2"/><path d="M8 6h10a6 6 0 0 1 0 12h-5v8H8z" fill="white"/><path d="M13 10v4h5a2 2 0 0 0 0-4z" fill="#1746a2"/><path d="m19 24 6-6 2 2-6 6-3 1z" fill="#b8d4ff"/></svg>
