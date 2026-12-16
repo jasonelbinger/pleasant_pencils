@@ -15,8 +15,9 @@
   $effect(()=>{const result=kioskPencils.result;if(!pending||result?.id!==pending.id)return;clearTimeout(timer);waiting=false;pending=null;message=result.message;selected='';pin='';});
   $effect(()=>{if(selected&&!student&&!pending){selected='';pin='';message='';}});
   function send(){
-    if(waiting||!cls||!student||!view||!reachesTeacher())return;
-    const request=pending??{id:crypto.randomUUID(),classId:cls.id,studentId:student.id,pin};
+    if(waiting||!reachesTeacher())return;
+    if(!pending&&(!cls||!student||!view))return;
+    const request=pending??{id:crypto.randomUUID(),classId:cls!.id,studentId:student!.id,pin};
     if(!requestKioskPencil(request)){message='Teacher computer is not connected.';return;}
     pending=request;waiting=true;message='Checking with your teacher’s computer…';
     timer=setTimeout(()=>{waiting=false;message='No reply yet. Retry this same checkout before taking a pencil.';},10000);

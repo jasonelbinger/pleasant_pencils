@@ -435,7 +435,7 @@
 
     {#if paired && cls}
       <div style="display:flex;justify-content:center;gap:10px;padding:10px"><button class="door-btn" class:primary={!showPencils} onclick={()=>showPencils=false}>Hall passes</button><button class="door-btn" class:primary={showPencils} onclick={()=>showPencils=true}>✎ Pencil Station</button></div>
-      {#if showPencils}<PairedPencilStation />{/if}
+      <div hidden={!showPencils}><PairedPencilStation /></div>
     {/if}
     {#if cls && blocked}
       <div class="no-pass" role="status">
