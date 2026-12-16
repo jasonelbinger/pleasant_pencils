@@ -4,7 +4,7 @@ export type Rules = { cap: number; daily: number; weekly: number; monthly: numbe
 export type Loan = { id: string; studentId: string; classId: string; name: string; className: string; at: string; day: string; extra: boolean; returned?: boolean; voided?: boolean };
 export type ClassroomBrand = { school: string; teacher: string; room: string; subject: string; welcome: string; instructions: string; color: string; logo: string };
 export const defaultBrand: ClassroomBrand = { school: 'Wolf Lake Middle School', teacher: '', room: '', subject: '', welcome: 'Welcome, Wolfpack!', instructions: 'Tap your name to borrow one pencil.', color: '#1746a2', logo: '' };
-export type PencilData = { brand: ClassroomBrand; enabled: boolean; rules: Rules; classes: Record<string, Partial<Rules>>; exceptions: Record<string, number>; supply: Record<string, number>; loans: Loan[] };
+export type PencilData = { lastBackupAt?: string; brand: ClassroomBrand; enabled: boolean; rules: Rules; classes: Record<string, Partial<Rules>>; exceptions: Record<string, number>; supply: Record<string, number>; loans: Loan[] };
 export const defaults: Rules = { cap: 10, daily: 1, weekly: 3, monthly: 0, action: 'approval', paused: false, pins: false };
 export function fresh(): PencilData { return { brand: {...defaultBrand}, enabled: true, rules: {...defaults}, classes: {}, exceptions: {}, supply: {}, loans: [] }; }
 export function read(): PencilData {

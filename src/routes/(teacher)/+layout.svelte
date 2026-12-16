@@ -16,6 +16,15 @@
   import ControlDrawer from '#lib/ControlDrawer.svelte';
   import { keepAwake } from '#lib/wakeLock.ts';
   import { mergeSuggestions } from '#lib/merge.ts';
+  import { read as readPencils, pencilKey } from '#lib/pencils.ts';
+  let pencilBackup = $state<string | undefined>(undefined);
+  let hasPencils = $state(false);
+  let backupClock = $state(Date.now());
+  function backupStatus() { try { const d=readPencils(); pencilBackup=d.lastBackupAt; hasPencils=d.loans.length>0 || !!localStorage.getItem(pencilKey); } catch { hasPencils=true; } }
+  onMount(()=>{ backupStatus(); const tick=setInterval(()=>{backupClock=Date.now();backupStatus();},60000); window.addEventListener(pencilKey,backupStatus); window.addEventListener('storage',backupStatus); return ()=>{clearInterval(tick);window.removeEventListener(pencilKey,backupStatus);window.removeEventListener('storage',backupStatus);}; });
+  function backupDue(at?:string) { return !at || !Number.isFinite(Date.parse(at)) || backupClock-Date.parse(at)>=7*86400000; }
+  const hallDue=$derived(account.classes.length>0 && backupDue(account.lastExportedAt));
+  const pencilsDue=$derived(hasPencils && backupDue(pencilBackup));
 
   let { children } = $props();
 
@@ -118,6 +127,7 @@
   <div class="shell">
     {#if ready}<Sidebar />{:else}<aside class="sidebar"></aside>{/if}
     <main class="main" class:has-drawer={account.classes.length > 0 && page.url.pathname !== '/'}>
+      {#if running && (hallDue || pencilsDue)}<div class="notice-bar" role="status" style="margin:12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px"><strong>Weekly backup reminder</strong><span>Save a copy of your classroom records before clearing browser data.</span>{#if hallDue}<a class="btn btn-small" href="/settings">Back up hall passes and rosters</a>{/if}{#if pencilsDue}<a class="btn btn-small" href="/pencils">Back up pencils</a>{/if}</div>{/if}
       {@render children()}
     </main>
   </div>

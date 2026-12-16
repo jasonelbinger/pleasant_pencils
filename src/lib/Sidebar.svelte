@@ -21,7 +21,7 @@
 </script>
 
 <aside class="sidebar">
-  <a class="brand" href="/"><BrandMark />Happy Hallways</a>
+  <a class="brand" href="/"><BrandMark />PackTrack</a>
 
   {#if account.classes.length}<StatusWidget />{/if}
 
@@ -72,7 +72,7 @@
 
   <div class="sidebar-foot">
     <a class="credit" href="https://teacher.dev" target="_blank" rel="noopener noreferrer">
-      <img src="/edtechathon-logo.svg" alt="" width="20" height="20" />Built by teacher.dev
+      <img src="/edtechathon-logo.svg" alt="" width="20" height="20" />Based on Happy Hallways
     </a>
     <HelpButton />
   </div>
