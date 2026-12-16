@@ -4,6 +4,7 @@
   import type {PencilRequest} from './pencils';
   let selected=$state('');
   let pin=$state('');
+  let pencilNumber=$state<number|null>(null);
   let message=$state('');
   let pending=$state<PencilRequest|null>(null);
   let waiting=$state(false);
@@ -12,12 +13,12 @@
   const view=$derived(kioskPencils.view?.classId===cls?.id?kioskPencils.view:null);
   const student=$derived(cls?.students.find(s=>s.id===selected));
   onMount(()=>{requestPencilView();const tick=setInterval(requestPencilView,15000);return()=>{clearInterval(tick);clearTimeout(timer);};});
-  $effect(()=>{const result=kioskPencils.result;if(!pending||result?.id!==pending.id)return;clearTimeout(timer);waiting=false;pending=null;message=result.message;selected='';pin='';});
+  $effect(()=>{const result=kioskPencils.result;if(!pending||result?.id!==pending.id)return;clearTimeout(timer);waiting=false;pending=null;message=result.message;selected='';pin='';pencilNumber=null;});
   $effect(()=>{if(selected&&!student&&!pending){selected='';pin='';message='';}});
   function send(){
     if(waiting||!reachesTeacher())return;
-    if(!pending&&(!cls||!student||!view))return;
-    const request=pending??{id:crypto.randomUUID(),classId:cls!.id,studentId:student!.id,pin};
+    if(!pending&&(!cls||!student||!view||pencilNumber===null||!view.freeNumbers?.includes(pencilNumber)||!view.available))return;
+    const request=pending??{id:crypto.randomUUID(),classId:cls!.id,studentId:student!.id,pin,pencilNumber:pencilNumber!};
     if(!requestKioskPencil(request)){message='Teacher computer is not connected.';return;}
     pending=request;waiting=true;message='Checking with your teacher’s computer…';
     timer=setTimeout(()=>{waiting=false;message='No reply yet. Retry this same checkout before taking a pencil.';},10000);
@@ -44,11 +45,13 @@
   {:else if student}
     <h3>{student.name}</h3>
     {#if view.pins}<label>Student PIN<input type="password" inputmode="numeric" maxlength="8" autocomplete="off" bind:value={pin}/></label>{/if}
-    <button class="btn btn-primary" disabled={!view.available} onclick={send}>Borrow one pencil</button>
+    <p>Choose the number printed on your pencil.</p>
+    <div class="pencil-names">{#each view.numbers??[] as n}<button class="btn" class:btn-primary={pencilNumber===n} disabled={!view.freeNumbers?.includes(n)} aria-pressed={pencilNumber===n} onclick={()=>pencilNumber=n}>#{n}{view.freeNumbers?.includes(n)?'':' · Out'}</button>{/each}</div>
+    <button class="btn btn-primary" disabled={!view.available||pencilNumber===null||!view.freeNumbers?.includes(pencilNumber)} onclick={send}>{pencilNumber===null?'Choose a pencil':'Borrow pencil #'+pencilNumber}</button>
     <button class="btn" onclick={()=>{selected='';pin='';message='';}}>Cancel</button>
   {:else if !view.available}<p>No pencils available. Please see your teacher.</p>
   {:else}
-    <div class="pencil-names">{#each cls?.students??[] as s (s.id)}<button class="btn" onclick={()=>{selected=s.id;pin='';message='';}}>{s.name}</button>{/each}</div>
+    <div class="pencil-names">{#each cls?.students??[] as s (s.id)}<button class="btn" onclick={()=>{selected=s.id;pin='';pencilNumber=null;message='';}}>{s.name}</button>{/each}</div>
   {/if}
 </section>
 <style>

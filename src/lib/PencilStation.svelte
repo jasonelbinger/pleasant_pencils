@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { account, classStudents, findClass, asksForPins } from '#lib/account.svelte.ts';
   import { displayName } from '#lib/roster.ts';
-  import { pencilKey, fresh, read, change, dayOf, monday, rulesFor, available, counts, liveLoans, openSupplyReminders, defaultBrand, type ClassroomBrand, type Rules } from '#lib/pencils.ts';
+  import { pencilKey, fresh, read, change, dayOf, monday, rulesFor, available, counts, liveLoans, openSupplyReminders, pencilNumbers, freePencilNumbers, outstandingPencils, setPencilNumbers, returnPencil, defaultBrand, type ClassroomBrand, type Rules } from '#lib/pencils.ts';
   import { checkoutPencil } from '#lib/pencil-service.ts';
   let { teacher = false }: { teacher?: boolean } = $props();
   let data = $state(fresh());
@@ -12,6 +12,11 @@
   let selected = $state('');
   let selectedClass = $state('');
   let pin = $state('');
+  let pencilNumber=$state<number|null>(null);
+  let inventoryText=$state('');
+  let inventoryDirty=$state(false);
+  $effect(()=>{if(ready&&!inventoryDirty)inventoryText=pencilNumbers(data).join(', ');});
+  const freeNumbers=$derived(freePencilNumbers(data));
   let pending = $state(false);
   let scope = $state('');
   let reportClass = $state('');
@@ -37,7 +42,7 @@
   const cls = $derived(findClass(activeId));
   const students = $derived(classStudents(cls).filter(s=>s.status==='current').sort((a,b)=>displayName(a).localeCompare(displayName(b))));
   const chosen = $derived(students.find(s=>s.id===selected));
-  const left = $derived(available(data,activeId,clock));
+  const left = $derived(Math.min(available(data,activeId,clock),freeNumbers.length));
   const rules = $derived(rulesFor(data,activeId));
   const editing = $derived(scope ? rulesFor(data,scope) : data.rules);
   const report = $derived(liveLoans(data).filter(l=>(!reportClass || l.classId===reportClass) && l.day>=from && l.day<=to));
@@ -50,20 +55,20 @@
     const timer=setInterval(()=>{clock=new Date();},1000);
     return ()=>{clearInterval(timer); window.removeEventListener('storage',listen); window.removeEventListener(pencilKey,refresh);};
   });
-  $effect(()=>{ if(selectedClass && activeId!==selectedClass) {selected=''; selectedClass=''; pin=''; message='';} });
-  function choose(id:string) { error=''; selected=id; selectedClass=activeId; pin=''; message=''; }
+  $effect(()=>{ if(selectedClass && activeId!==selectedClass) {selected=''; selectedClass=''; pin=''; pencilNumber=null; message='';} });
+  function choose(id:string) { error=''; selected=id; selectedClass=activeId; pin=''; pencilNumber=null; message=''; }
   async function write(fn:Parameters<typeof change>[0]) { try {data=await change(fn); return true;} catch(e){error=e instanceof Error?e.message:String(e);return false;} }
   async function borrow(override=false) {
-    if(pending || !ready || !chosen || !cls) return;
+    if(pending || !ready || !chosen || !cls || pencilNumber===null) return;
     const student=chosen, classId=cls.id, enteredPin=pin;
     pending=true; message=''; error='';
-    const result=await checkoutPencil({id:crypto.randomUUID(),studentId:student.id,classId,pin:enteredPin},override);
+    const result=await checkoutPencil({id:crypto.randomUUID(),studentId:student.id,classId,pin:enteredPin,pencilNumber},override);
     const success=result.ok;
     if(!success)error=result.message;
     refresh();
     if(!success)error=result.message;
     pending=false;
-    if(success){selected='';pin='';message='Take one pencil. Thank you!';}
+    if(success){selected='';pin='';pencilNumber=null;message=result.message;}
   }
   function numberValue(event:Event) { const n=Number((event.currentTarget as HTMLInputElement).value); return Number.isInteger(n)&&n>=0&&n<=10000?n:null; }
   async function updateRule<K extends keyof Rules>(key:K,value:Rules[K]) {
@@ -72,12 +77,12 @@
   function setNumber(key:'cap'|'daily'|'weekly'|'monthly',event:Event) { const n=numberValue(event); if(n!==null) void updateRule(key,n); }
   function csv() {
     const quote=(x:unknown)=>{const s=String(x??'');return '"'+(/^[=+@\-\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};
-    const rows=[['Date','Class','Student','Time','Exception','Returned'],...report.map(l=>[l.day,l.className,l.name,l.at,l.extra?'Yes':'No',l.returned?'Yes':'No'])];
+    const rows=[['Date','Class','Student','Pencil number','Time','Exception','Returned'],...report.map(l=>[l.day,l.className,l.name,l.pencilNumber??'',l.at,l.extra?'Yes':'No',l.returned?'Yes':'No'])];
     download('pencil-history.csv',rows.map(r=>r.map(quote).join(',')).join('\n'),'text/csv');
   }
 
   function download(name:string,content:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  async function teacherIssue(id:string) { choose(id); if(confirm('Issue one pencil to '+(chosen?displayName(chosen):'this student')+'?')) await borrow(true); }
+  function teacherIssue(id:string) { choose(id); }
 </script>
 
 <svelte:head><title>{teacher?'Pencil Station · Teacher':'PackTrack'}</title></svelte:head>
@@ -99,8 +104,8 @@
       {:else if chosen}
         <section class="panel"><h2>{displayName(chosen)}</h2>
           {#if rules.pins || asksForPins(cls)}<label>Student PIN<input type="password" inputmode="numeric" autocomplete="off" bind:value={pin}/></label>{/if}
-          <p>Choose Borrow to check out one pencil.</p>
-          <div class="actions"><button class="btn btn-primary" disabled={pending} onclick={()=>borrow()}>Borrow one pencil</button><button class="btn" onclick={()=>{selected='';pin='';error='';}}>Cancel</button></div>
+          <p>Choose the number printed on your pencil.</p><div class="names">{#each pencilNumbers(data) as n}<button disabled={!freeNumbers.includes(n)} aria-pressed={pencilNumber===n} class:btn-primary={pencilNumber===n} onclick={()=>pencilNumber=n}>#{n}{freeNumbers.includes(n)?'':' · Out'}</button>{/each}</div>
+          <div class="actions"><button class="btn btn-primary" disabled={pending||!left||pencilNumber===null||!freeNumbers.includes(pencilNumber)} onclick={()=>borrow()}>Borrow pencil {pencilNumber===null?'':'#'+pencilNumber}</button><button class="btn" onclick={()=>{selected='';pin='';error='';}}>Cancel</button></div>
         </section>
       {:else}
         {#if brand.welcome}<h2>{brand.welcome}</h2>{/if}<p>{brand.instructions || defaultBrand.instructions}</p><div class="names">{#each students as s (s.id)}<button onclick={()=>choose(s.id)}>{displayName(s)}</button>{/each}</div>
@@ -130,6 +135,17 @@
           <div class="history"><div><strong>{reminder.name} · {reminder.className}</strong><p>{reminder.reason} · {reminder.day}</p><p>Contact parent/guardian about pencil supplies.</p></div><button class="btn" onclick={()=>write(d=>{const r=d.reminders?.find(x=>x.id===reminder.id);if(r)r.contacted=new Date().toISOString();})}>Mark contacted</button></div>
         {:else}<p>No pending supply reminders.</p>{/each}
       </section>
+      <section class="panel"><h2>Numbered pencil inventory</h2>
+        <p class="muted">One physical set shared by all periods. A number stays checked out until you mark it returned or void the checkout, even on another day. The separate daily class issue cap still applies.</p>
+        <label>Pencil numbers (comma separated)<input value={inventoryText} oninput={e=>{inventoryDirty=true;inventoryText=e.currentTarget.value;}}/></label>
+        <button class="btn" onclick={async()=>{const parts=inventoryText.split(',').map(x=>x.trim());if(parts.some(x=>!/^\d+$/.test(x))){error='Enter comma-separated whole numbers.';return;}if(await write(d=>setPencilNumbers(d,parts.map(Number)))){inventoryDirty=false;message='Pencil inventory saved.';}}}>Save pencil numbers</button>
+        <p>{freeNumbers.length} of {pencilNumbers(data).length} physical pencils available</p>
+        <div class="names">{#each pencilNumbers(data) as n}<span class="btn" aria-label={'Pencil '+n}>#{n} · {freeNumbers.includes(n)?'Available':'Out'}</span>{/each}</div>
+        <h3>Outstanding pencils — all periods</h3>
+        {#each outstandingPencils(data) as loan (loan.id)}
+          <div class="history"><span><strong>#{loan.pencilNumber}</strong> · {loan.pencilNumber===undefined?'Unnumbered':'#'+loan.pencilNumber} · {loan.name} · {loan.className} · {loan.day}</span><button class="btn" onclick={()=>write(d=>returnPencil(d,loan.id,true))}>Mark returned</button></div>
+        {:else}<p>No numbered pencils outstanding.</p>{/each}
+      </section>
       <section class="panel"><h2>Borrowing settings</h2>
         <label class="check"><input type="checkbox" checked={data.enabled} onchange={e=>{const enabled=e.currentTarget.checked;void write(d=>{d.enabled=enabled;});}}/> Enable Pencil Station</label>
         <label>Apply to<select bind:value={scope}><option value="">All classes (defaults)</option>{#each account.classes as c}<option value={c.id}>{c.name}</option>{/each}</select></label>
@@ -149,6 +165,7 @@
         <div class="actions"><label>Extra pencils today<input type="number" min="1" max="1000" bind:value={extraSupply}/></label><button class="btn" disabled={!cls || !Number.isInteger(extraSupply) || extraSupply<1 || extraSupply>1000} onclick={()=>write(d=>{const k=activeId+'|'+dayOf();d.supply[k]=(d.supply[k]??0)+extraSupply;})}>Add supply</button></div>
         <p class="muted">Select a student to issue a pencil directly, including allowance exceptions. Supply limits still apply.</p>
         <div class="names">{#each students as s (s.id)}<button disabled={pending} onclick={()=>teacherIssue(s.id)}>{displayName(s)}</button>{/each}</div>
+        {#if chosen}<section class="panel"><h3>Issue to {displayName(chosen)}</h3><div class="names">{#each pencilNumbers(data) as n}<button disabled={!freeNumbers.includes(n)} aria-pressed={pencilNumber===n} class:btn-primary={pencilNumber===n} onclick={()=>pencilNumber=n}>#{n}{freeNumbers.includes(n)?'':' · Out'}</button>{/each}</div><div class="actions"><button class="btn btn-primary" disabled={pending||!left||pencilNumber===null||!freeNumbers.includes(pencilNumber)} onclick={()=>borrow(true)}>Issue selected pencil</button><button class="btn" onclick={()=>{selected='';pencilNumber=null;}}>Cancel</button></div></section>{/if}
         <h3>Individual weekly exceptions</h3>
         <div class="actions"><select aria-label="Student" bind:value={exceptionId}><option value="">Choose student</option>{#each account.roster as s}<option value={s.id}>{s.firstName} {s.lastName??''}</option>{/each}</select><label>Weekly limit<input type="number" min="0" max="10000" bind:value={exceptionLimit}/></label><button class="btn" disabled={!exceptionId || !Number.isInteger(exceptionLimit) || exceptionLimit<0} onclick={()=>write(d=>{d.exceptions[exceptionId]=exceptionLimit;})}>Save</button><button class="btn" disabled={!exceptionId} onclick={()=>write(d=>{delete d.exceptions[exceptionId];})}>Remove</button></div>
         {#if exceptionId && data.exceptions[exceptionId]!==undefined}<p>Current exception: {data.exceptions[exceptionId]===0?'Unlimited':data.exceptions[exceptionId]+' per week'}</p>{/if}
@@ -161,9 +178,9 @@
         <div class="actions"><button class="btn" onclick={csv}>Export CSV</button><a class="btn" href="/settings">Full backup</a></div>
         <h3>Checkout history</h3>
         {#each [...report].reverse() as loan (loan.id)}
-          <div class="history"><span>{loan.name} · {loan.className} · {loan.day}{loan.extra?' · Extra':''}</span><div class="actions"><button class="btn btn-small" onclick={()=>write(d=>{const l=d.loans.find(x=>x.id===loan.id);if(l)l.returned=!l.returned;})}>{loan.returned?'Undo return':'Mark returned'}</button><button class="btn btn-small" onclick={()=>{if(confirm('Void this checkout?'))void write(d=>{const l=d.loans.find(x=>x.id===loan.id);if(l)l.voided=true;});}}>Void</button></div></div>
+          <div class="history"><span>{loan.name} · {loan.className} · {loan.day}{loan.extra?' · Extra':''}</span><div class="actions"><button class="btn btn-small" onclick={()=>write(d=>{returnPencil(d,loan.id,!loan.returned);})}>{loan.returned?'Undo return':'Mark returned'}</button><button class="btn btn-small" onclick={()=>{if(confirm('Void this checkout?'))void write(d=>{const l=d.loans.find(x=>x.id===loan.id);if(l)l.voided=true;});}}>Void</button></div></div>
         {:else}<p class="muted">No borrowing in this date range.</p>{/each}
-        <p class="muted">Returning a pencil records its return but does not reset the day's issue count. The full PackTrack backup includes both.</p>
+        <p class="muted">Returning a pencil makes its number available again but does not reset the day's issue count. The full PackTrack backup includes both.</p>
       </section>
     {/if}
   {/if}
@@ -179,6 +196,7 @@
   .meter{display:flex;gap:4px;flex-wrap:wrap;font-size:24px}.used{opacity:.22}
   .names{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
   .names button{background:transparent;color:inherit;border:1px solid #a9b9af;border-radius:10px;padding:14px 8px;font:inherit;font-weight:650;cursor:pointer;min-height:50px}
+  .names button[aria-pressed=true]{background:#1746a2;color:white}.names button:disabled{opacity:.45;cursor:not-allowed}
   .names button:hover,.names button:focus-visible{background:#e9f4ec;color:#163f2a}
   .fields,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
   .metrics div{border:1px solid #a9b9af;border-radius:10px;padding:12px}.metrics strong{display:block;font-size:26px}
