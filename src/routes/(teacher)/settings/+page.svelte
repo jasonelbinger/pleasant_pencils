@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ClassroomTransfer from '#lib/ClassroomTransfer.svelte';
   import SettingsTabs from '#lib/SettingsTabs.svelte';
   import { account, exportAccount, importAccount } from '#lib/account.svelte.ts';
   import Modal from '#lib/Modal.svelte';
@@ -58,6 +59,7 @@
     </div>
   </header>
 
+  <ClassroomTransfer />
   <section class="card">
     <div class="card-head">
       <div>
