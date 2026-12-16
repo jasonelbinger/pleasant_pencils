@@ -38,16 +38,16 @@
     return ()=>{clearInterval(timer); window.removeEventListener('storage',listen); window.removeEventListener(pencilKey,refresh);};
   });
   $effect(()=>{ if(selectedClass && activeId!==selectedClass) {selected=''; selectedClass=''; pin=''; message='';} });
-  function choose(id:string) { selected=id; selectedClass=activeId; pin=''; message=''; }
+  function choose(id:string) { error=''; selected=id; selectedClass=activeId; pin=''; message=''; }
   async function write(fn:Parameters<typeof change>[0]) { try {data=await change(fn); return true;} catch(e){error=e instanceof Error?e.message:String(e);return false;} }
   async function borrow(override=false) {
     if(pending || !ready || !chosen || !cls) return;
-    const student=chosen, classId=cls.id, className=cls.name;
+    const student=chosen, classId=cls.id, className=cls.name, enteredPin=pin;
     pending=true; message=''; error='';
     const success=await write(d=>{
       if(account.activeClass?.id!==classId || !classStudents(findClass(classId)).some(s=>s.id===student.id && s.status==='current')) throw new Error('The class changed. Choose your name again.');
       const r=rulesFor(d,classId);
-      if(!override && (r.pins || asksForPins(cls)) && (!student.pin || pin!==student.pin)) throw new Error('Enter your student PIN, or ask your teacher.');
+      if(!override && (r.pins || asksForPins(cls)) && (!student.pin || enteredPin!==student.pin)) throw new Error('Enter your student PIN, or ask your teacher.');
       const reason=blocked(d,classId,student.id);
       const allowance=reason==='You have reached your borrowing allowance.';
       if(reason && !(allowance && (override || r.action==='warn'))) throw new Error(reason);
@@ -58,16 +58,16 @@
   }
   function numberValue(event:Event) { const n=Number((event.currentTarget as HTMLInputElement).value); return Number.isInteger(n)&&n>=0&&n<=10000?n:null; }
   async function updateRule<K extends keyof Rules>(key:K,value:Rules[K]) {
-    await write(d=>{if(scope) d.classes[scope]={...d.classes[scope],[key]:value}; else d.rules[key]=value;});
+    const classId=scope; await write(d=>{if(classId) d.classes[classId]={...d.classes[classId],[key]:value}; else d.rules[key]=value;});
   }
   function setNumber(key:'cap'|'daily'|'weekly'|'monthly',event:Event) { const n=numberValue(event); if(n!==null) void updateRule(key,n); }
   function csv() {
-    const quote=(x:unknown)=>'"'+String(x??'').replace(/"/g,'""')+'"';
+    const quote=(x:unknown)=>{const s=String(x??'');return '"'+(/^[=+@\-\t\r]/.test(s)?"'"+s:s).replace(/"/g,'""')+'"';};
     const rows=[['Date','Class','Student','Time','Exception','Returned'],...report.map(l=>[l.day,l.className,l.name,l.at,l.extra?'Yes':'No',l.returned?'Yes':'No'])];
     download('pencil-history.csv',rows.map(r=>r.map(quote).join(',')).join('\n'),'text/csv');
   }
   function download(name:string,content:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  async function teacherIssue(id:string) { choose(id); await borrow(true); }
+  async function teacherIssue(id:string) { choose(id); if(confirm('Issue one pencil to '+(chosen?displayName(chosen):'this student')+'?')) await borrow(true); }
 </script>
 
 <svelte:head><title>{teacher?'Pencil Station · Teacher':'Pleasant Pencils'}</title></svelte:head>
@@ -97,7 +97,7 @@
       {/if}
     {:else}
       <section class="panel"><h2>Borrowing settings</h2>
-        <label class="check"><input type="checkbox" checked={data.enabled} onchange={e=>write(d=>{d.enabled=e.currentTarget.checked;})}/> Enable Pencil Station</label>
+        <label class="check"><input type="checkbox" checked={data.enabled} onchange={e=>{const enabled=e.currentTarget.checked;void write(d=>{d.enabled=enabled;});}}/> Enable Pencil Station</label>
         <label>Apply to<select bind:value={scope}><option value="">All classes (defaults)</option>{#each account.classes as c}<option value={c.id}>{c.name}</option>{/each}</select></label>
         <div class="fields">
           <label>Pencils per class per day<input type="number" min="0" max="10000" value={editing.cap} onchange={e=>setNumber('cap',e)}/></label>

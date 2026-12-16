@@ -64,7 +64,7 @@
     </a>
 
     <p class="nav-label">More</p>
-    <a class="nav-link" class:active={path === '/pencils'} href="/pencils"><Icon name="plus" />Pencil Station</a>
+    <a class="nav-link" class:active={path === '/pencils'} href="/pencils"><Icon name="pencil" />Pencil Station</a>
     <a class="nav-link" class:active={path === '/history'} href="/history"><Icon name="history" />History</a>
     <a class="nav-link" class:active={settingsTab} href="/settings"><Icon name="settings" />Settings</a>
 
