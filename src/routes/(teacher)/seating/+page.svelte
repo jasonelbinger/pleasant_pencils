@@ -6,7 +6,7 @@
  let data=$state(emptyData()),ready=$state(false),error=$state(''),message=$state('');
  let classId=$state(''),mode=$state<'assign'|'design'|'attendance'>('assign'),selected=$state(''),selectedStudent=$state(''),deskCount=$state(30),layout=$state('rows'),layoutName=$state('');
  let kind=$state<Rule['kind']>('zone'),a=$state(''),b=$state(''),distance=$state(20),groupSize=$state(4),groups=$state<string[][]>([]),picked=$state(''),undo=$state<Chart|null>(null);
- let board:HTMLDivElement;
+ let board:HTMLDivElement=$state()!;
  const cls=$derived(findClass(classId));
  const students=$derived(classStudents(cls).filter(s=>s.status==='current'));
  const ids=$derived(students.map(s=>s.id));
@@ -47,7 +47,7 @@
  <div class="room"><h2>{cls?.name??'Class'} — Seating Chart</h2><div class="front">Front of classroom</div>
  <div class="board" bind:this={board}>
  {#each chart.desks as d (d.id)}
- <button class="desk" class:selected={selected===d.id} class:unavailable={d.unavailable} class:absent={mode==='attendance'&&!!chart.assignments[d.id]&&isAbsent(classId,chart.assignments[d.id])} style:left={d.x+'%'} style:top={d.y+'%'} style:background={/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#e3ecf8'} onclick={()=>clickDesk(d)} onpointerdown={e=>pointerDown(e,d)} onpointerup={pointerUp} draggable={mode==='assign'} ondragstart={e=>{const s=chart?.assignments[d.id];if(s)e.dataTransfer?.setData('text/plain',s);}} ondragover={e=>{if(mode==='assign')e.preventDefault();}} ondrop={e=>{e.preventDefault();if(mode==='assign'){const s=e.dataTransfer?.getData('text/plain');if(s&&ids.includes(s))assign(d.id,s);}}><small>{d.label}</small><strong>{d.unavailable?'Empty':chart.assignments[d.id]?name(chart.assignments[d.id]):'—'}</strong></button>
+ <button class="desk" class:selected={selected===d.id} class:unavailable={d.unavailable} class:absent={mode==='attendance'&&!!chart.assignments[d.id]&&isAbsent(classId,chart.assignments[d.id])} style:left={d.x+'%'} style:top={d.y+'%'} style:background={/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#e3ecf8'} onclick={()=>clickDesk(d)} onpointerdown={e=>pointerDown(e,d)} onpointerup={pointerUp} draggable={mode==='assign'} ondragstart={e=>{const s=chart?.assignments[d.id];if(s)e.dataTransfer?.setData('text/plain',s);}} ondragover={e=>{if(mode==='assign')e.preventDefault();}} ondrop={e=>{e.preventDefault();if(mode==='assign'){const s=e.dataTransfer?.getData('text/plain');if(s&&ids.includes(s))assign(d.id,s);}}}><small>{d.label}</small><strong>{d.unavailable?'Empty':chart.assignments[d.id]?name(chart.assignments[d.id]):'—'}</strong></button>
  {/each}
  </div></div>
  <div class="controls panels">
