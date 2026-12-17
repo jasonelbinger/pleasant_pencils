@@ -62,7 +62,8 @@
       <Icon name="smartphone" />Student devices
     </a>
 
-    <p class="nav-label">More</p>
+    <p class="nav-label">Classroom tools</p>
+    <a class="nav-link" class:active={path === '/seating'} href="/seating"><Icon name="users" />Seating Charts</a>
     <a class="nav-link" class:active={path === '/pencils'} href="/pencils"><Icon name="pencil" />Pencil Station</a>
     <a class="nav-link" class:active={path === '/history'} href="/history"><Icon name="history" />History</a>
     <a class="nav-link" class:active={settingsTab} href="/settings"><Icon name="settings" />Settings</a>
