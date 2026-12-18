@@ -17,8 +17,13 @@
   import { keepAwake } from '#lib/wakeLock.ts';
   import { mergeSuggestions } from '#lib/merge.ts';
   import { read as readPencils, pencilKey, openSupplyReminders } from '#lib/pencils.ts';
+  import { behaviorKey, readBehavior, openFollowUps } from '#lib/behavior.ts';
+  import { dayOf } from '#lib/pencils.ts';
   import { currentHelp } from '#lib/help-service.ts';
   import { helpKey, waitingEntries } from '#lib/helpQueue.ts';
+  let behaviorDue=$state(0);
+  function refreshBehavior(){try{behaviorDue=openFollowUps(readBehavior(),dayOf()).length;}catch{behaviorDue=0;}}
+  onMount(()=>{refreshBehavior();const t=setInterval(refreshBehavior,60000);window.addEventListener(behaviorKey,refreshBehavior);window.addEventListener('storage',refreshBehavior);return()=>{clearInterval(t);window.removeEventListener(behaviorKey,refreshBehavior);window.removeEventListener('storage',refreshBehavior);};});
   let helpWaiting=$state(0);
   function refreshHelp(){try{helpWaiting=waitingEntries(currentHelp()).length;}catch{helpWaiting=0;}}
   onMount(()=>{refreshHelp();const t=setInterval(refreshHelp,3000);window.addEventListener(helpKey,refreshHelp);window.addEventListener('storage',refreshHelp);return()=>{clearInterval(t);window.removeEventListener(helpKey,refreshHelp);window.removeEventListener('storage',refreshHelp);};});
@@ -168,6 +173,7 @@
         </Toast>
       {/if}
       {#if helpWaiting && page.url.pathname !== '/help-queue'}<Toast icon="hand"><div class="update"><span>{helpWaiting} {helpWaiting===1?'student is':'students are'} waiting for help</span><a class="btn btn-small" href="/help-queue">View queue</a></div></Toast>{/if}
+      {#if behaviorDue && page.url.pathname !== '/behavior'}<Toast icon="clipboard-list"><div class="update"><span>{behaviorDue} parent contact {behaviorDue===1?'reminder':'reminders'} due</span><a class="btn btn-small" href="/behavior?view=reminders">Review</a></div></Toast>{/if}
       {#if supplyReminders && page.url.pathname !== '/pencils'}<Toast icon="pencil"><div class="update"><span>{supplyReminders} parent supply contact {supplyReminders===1?'reminder':'reminders'}</span><a class="btn btn-small" href="/pencils">Review</a></div></Toast>{/if}
       <!-- Needs you: Requests, Overdue Reminders and No passes, on every page, at the very bottom of the corner. -->
       {#if account.classes.length}<ControlDrawer />{/if}

@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+import {emptyBehavior,addCategory,archiveCategory,recordObservation,reviseNote,setFollowUp,finishFollowUp,removeFollowUp,voidObservation,openFollowUps,validBehavior,behaviorCsv} from '../src/lib/behavior';
+test('behavior notes retain category history and reminders require teacher action',()=>{
+ const d=emptyBehavior(),cls={id:'p1',name:'Period 1'},student={id:'s1',name:'Student A'};
+ addCategory(d,'custom','Completed reading','positive');
+ const a=recordObservation(d,'a',cls,student,'custom','2026-12-18','=note','2026-12-20');
+ const b=recordObservation(d,'b',{id:'p2',name:'Period 2'},student,'interruption','2026-12-18','Observed interruption');
+ expect(a.kind).toBe('positive');expect(b.kind).toBe('concern');
+ expect(openFollowUps(d,'2026-12-19')).toHaveLength(0);
+ expect(openFollowUps(d,'2026-12-20')).toEqual([a]);
+ expect(behaviorCsv([a])).toContain("'=note");
+ archiveCategory(d,'custom');expect(a.categoryLabel).toBe('Completed reading');
+ expect(()=>recordObservation(d,'c',cls,student,'custom','2026-12-18','')).toThrow();
+ reviseNote(d,'a','Factual updated note');expect(a.note).toBe('Factual updated note');
+ finishFollowUp(d,'a');expect(openFollowUps(d)).toHaveLength(0);
+ setFollowUp(d,'b','2026-12-18');expect(openFollowUps(d)).toEqual([b]);
+ removeFollowUp(d,'b');expect(openFollowUps(d)).toHaveLength(0);
+ setFollowUp(d,'b','2026-12-18');voidObservation(d,'b');expect(openFollowUps(d)).toHaveLength(0);
+ expect(behaviorCsv(d.observations)).not.toContain('Period 2');
+ expect(validBehavior(d)).toBe(true);
+ expect(validBehavior({...d,observations:[{...a,day:'2026-02-30'}]})).toBe(false);
+});
