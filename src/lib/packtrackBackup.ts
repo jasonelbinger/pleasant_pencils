@@ -7,7 +7,7 @@ import {readInventory,validInventory,inventoryKey} from './inventory';
 import {readParticipation,validParticipation,participationKey,pickerScreenKey} from './participation';
 import {readSubstitute,validSubstitute,substituteKey} from './substitute';
 import { exportAccount, importAccount, accountVersion } from './account.svelte';
-import { read, pencilKey, defaultBrand, type PencilData, dayOf } from './pencils';
+import { read, pencilKey, defaultBrand, fresh, type PencilData, dayOf } from './pencils';
 import { download } from './csv';
 export async function fullBackup() {
   const pencils=read(); const hallway=exportAccount(); const at=new Date().toISOString();
@@ -18,7 +18,10 @@ export async function fullBackup() {
   window.dispatchEvent(new Event(pencilKey));
 }
 export function restoreFull(text:string,own:boolean) {
-  const p=JSON.parse(text);const h=JSON.parse(p.hallway);
+  const parsed=JSON.parse(text);
+  // Older Hallway-only backups replace the classroom, not just one part of it.
+  const p=parsed?.app==='hallway'?{app:'packtrack',version:1,hallway:text,pencils:fresh()}:parsed;
+  const h=JSON.parse(p.hallway);
   if(p.app!=='packtrack'||p.version!==1||h.app!=='hallway'||!Number.isInteger(h.version)||h.version>accountVersion||!Array.isArray(h.classes)||!p.pencils?.rules||!Array.isArray(p.pencils.loans)||!p.pencils.classes||!p.pencils.exceptions||!p.pencils.supply)throw Error('Invalid or unsupported PackTrack backup.');
   const pencils={...p.pencils,brand:{...defaultBrand,...p.pencils.brand}} as PencilData;
   if(p.seating!==undefined&&!validData(p.seating))throw Error('Invalid seating charts in backup.');

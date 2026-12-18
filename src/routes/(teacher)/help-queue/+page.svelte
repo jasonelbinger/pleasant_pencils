@@ -1,8 +1,8 @@
 <script lang="ts">
  import {onMount} from 'svelte';
  import {account,findClass} from '#lib/account.svelte.ts';
- import {helpSession,currentHelp} from '#lib/help-service';
- import {emptyHelp,helpKey,changeHelp,waitingEntries,activeEntries,updateHelp,type HelpEntry,type HelpData} from '#lib/helpQueue';
+ import {helpSession,currentHelp} from '#lib/help-service.ts';
+ import {emptyHelp,helpKey,changeHelp,waitingEntries,activeEntries,updateHelp,type HelpEntry,type HelpData} from '#lib/helpQueue.ts';
  let data=$state(emptyHelp()),ready=$state(false),busy=$state(false),error=$state(''),notice=$state(''),now=$state(Date.now());
  const cls=$derived(findClass(account.activeClass?.id));
  const waiting=$derived(waitingEntries(data)),helping=$derived(data.entries.filter(e=>e.status==='helping')),resolved=$derived(data.entries.filter(e=>e.status==='resolved').length);

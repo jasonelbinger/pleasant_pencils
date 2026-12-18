@@ -2,7 +2,7 @@
   import ClassroomTransfer from '#lib/ClassroomTransfer.svelte';
   import SettingsTabs from '#lib/SettingsTabs.svelte';
   import { fullBackup, restoreFull } from '#lib/packtrackBackup.ts';
-  import { account, importAccount } from '#lib/account.svelte.ts';
+  import { account } from '#lib/account.svelte.ts';
   import Modal from '#lib/Modal.svelte';
   import { shortDate } from '#lib/passes.ts';
   import Icon from '#lib/Icon.svelte';
@@ -34,7 +34,7 @@
   function replaceEverything() {
     try {
       if (own === null) return;
-      if(JSON.parse(pending).app==='packtrack')restoreFull(pending,own);else importAccount(pending,own);
+      restoreFull(pending,own);
       // Start fresh so the kiosk connection picks up the imported pairing.
       leaveTo('/');
     } catch (problem) {
@@ -63,7 +63,7 @@
         <p class="eyebrow">Backup</p>
         <h2>Download a backup</h2>
         <p class="muted small">
-          One file with every class, student, hall pass, pencil checkout, equipment checkout, participation record, substitute template, seating chart, classroom display board, classroom profile, settings and kiosk pairing. It holds your
+          One file with every class, student, hall pass, pencil checkout, equipment checkout, participation record, assignment checklist, behavior observation, substitute template, seating chart, classroom display board, classroom profile, settings and kiosk pairing. It holds your
           students' full names, so keep it somewhere only you can open.
           {#if account.lastExportedAt}
             Last backed up {daysSinceExport === 0 ? 'today' : `${shortDate(account.lastExportedAt)}, ${daysSinceExport} ${daysSinceExport === 1 ? 'day' : 'days'} ago`}.
@@ -121,8 +121,7 @@
     <div class="dialog">
       <h2 id="replace-title">Replace everything?</h2>
       <p class="muted">
-        All the classes, students, passes, pencil records, equipment checkouts, participation records, substitute templates, seating charts and classroom display boards included in the backup will be replaced by the ones in the file. Anything not in
-        the file will be lost.
+        All the classes, students, passes, pencil records, equipment checkouts, participation records, assignment checklists, behavior observations, substitute templates, seating charts and classroom display boards will be replaced by the ones in the file. Anything not in the file will be lost. Older Hallway-only backups do not include the PackTrack tools. Download a full backup first if you need to keep current records.
       </p>
       <fieldset class="whose">
         <legend>Whose backup is this?</legend>

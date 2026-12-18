@@ -3,7 +3,7 @@
   import { account, findClass } from '#lib/account.svelte.ts';
   import ClassroomBoard from '#lib/ClassroomBoard.svelte';
   import Icon from '#lib/Icon.svelte';
-  import { champsFields, noiseLevels, displayKey, readDisplay, getBoard, newBoard, updateBoard, newTimer, startTimer, pauseTimer, remainingTime, type Board, type Timer } from '#lib/classroomDisplay.ts';
+  import { champsFields, noiseLevels, displayKey, readDisplay, getBoard, newBoard, updateBoard, newTimer, startTimer, pauseTimer, remainingTime, type Timer } from '#lib/classroomDisplay.ts';
 
   const general = '__general__';
   let classId = $state(general);
