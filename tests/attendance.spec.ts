@@ -1,3 +1,4 @@
+// Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
 import { expect, test, type Page } from '@playwright/test';
 
 /** Attendance (docs/adr/0020): the teacher's own log, recorded at the door. */

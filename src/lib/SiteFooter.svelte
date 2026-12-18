@@ -1,8 +1,6 @@
+<!-- Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0). -->
 <footer class="site-footer">
-  <a class="credit" href="https://teacher.dev" target="_blank" rel="noopener noreferrer">
-    <img src="/edtechathon-logo.svg" alt="" width="24" height="24" />
-    Based on Happy Hallways by teacher.dev
-  </a>
+  <a class="credit" href="/licenses">Credits &amp; licenses</a>
   <a href="/guides">guides</a>
   <a href="/about">about</a>
   <a href="/privacy">privacy</a>

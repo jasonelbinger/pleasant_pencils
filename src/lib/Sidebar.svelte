@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { page } from '$app/state';
   import { account } from './account.svelte';
   import HelpButton from './HelpButton.svelte';
@@ -20,7 +22,7 @@
 </script>
 
 <aside class="sidebar">
-  <a class="brand" href="/"><img src="/wolf-lake.webp" alt="Wolf Lake Middle School" width="44" height="44" style="object-fit:contain"/>PackTrack</a>
+  <a class="brand" href="/"><img src="/packtrack.svg" alt="" width="44" height="44" style="object-fit:contain"/>PackTrack</a>
 
   {#if account.classes.length}<StatusWidget />{/if}
 
@@ -81,9 +83,7 @@
   </nav>
 
   <div class="sidebar-foot">
-    <a class="credit" href="https://teacher.dev" target="_blank" rel="noopener noreferrer">
-      <img src="/edtechathon-logo.svg" alt="" width="20" height="20" />Based on Happy Hallways
-    </a>
+    <a class="credit" href="/licenses">Credits &amp; licenses</a>
     <HelpButton />
   </div>
 </aside>

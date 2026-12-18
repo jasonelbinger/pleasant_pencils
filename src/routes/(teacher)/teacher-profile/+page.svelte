@@ -76,7 +76,7 @@
           <label>School color<input type="color" value={brandDraft.color} oninput={e=>editBrand('color',e.currentTarget.value)}/></label>
           <label>School logo (PNG, JPEG or WebP)<input type="file" accept="image/png,image/jpeg,image/webp" onchange={uploadLogo}/></label>
           {#if brandDraft.logo}<div class="actions"><img class="school-logo" src={brandDraft.logo} alt="Logo preview"/><button type="button" class="btn" onclick={()=>editBrand('logo','')}>Remove logo</button></div>{/if}
-          <p class="muted">Use an approved school image. <a href="https://wolflakems.ocps.net/athletics-home" target="_blank" rel="noopener noreferrer">Wolf Lake athletics logo source</a>. This is an independent classroom tool, not an official district service.</p>
+          <p class="muted">Only upload a school image you are authorized to use. PackTrack is an independent classroom tool, not an official district service.</p>
           <div class="actions"><button class="btn btn-primary" type="submit" disabled={saving}>Save classroom profile</button><button class="btn" type="button" disabled={saving} onclick={()=>{brandDraft={...data.brand};brandDirty=false;message="";}}>Discard changes</button></div>
         </form>
       </section>

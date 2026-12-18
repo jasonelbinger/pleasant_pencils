@@ -1,3 +1,4 @@
+// Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
 import type { IconName } from '../icons';
 
 /** The three things to set up, shown on the welcome page, the tour and the checklist. */
@@ -7,7 +8,7 @@ export const steps = [
     icon: 'users',
     title: 'Add your class',
     short: 'Name it and paste in your roster. That’s all it takes.',
-    text: 'Name your class and paste in your roster, one student per line. Happy Hallways keeps only first names and the first few letters of last names.',
+    text: 'Name your class and paste in your roster, one student per line. PackTrack uses shortened display names on the kiosk.',
   },
   {
     key: 'destinations',
@@ -30,5 +31,5 @@ export type StepKey = (typeof steps)[number]['key'];
 /** The one thing every teacher must know before the first day. */
 export const keepOpen = {
   title: 'Keep your laptop open and awake',
-  text: 'Your laptop decides who may leave. The kiosk and students’ own devices ask it every time, directly, with no server in between. Leave Happy Hallways open on your laptop, with the lid open, all day. While it’s closed or asleep, nobody can sign out; students can still sign back in at the kiosk.',
+  text: 'Your laptop decides who may leave. The kiosk and students’ own devices ask it every time, directly, with no server in between. Leave PackTrack open on your laptop, with the lid open, all day. While it’s closed or asleep, nobody can sign out; students can still sign back in at the kiosk.',
 };

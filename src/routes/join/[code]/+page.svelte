@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { page } from '$app/state';
   import type { DataConnection, Peer } from 'peerjs';
   import { onMount } from 'svelte';
@@ -235,7 +237,7 @@
         dial();
       });
       created.on('error', (error) => {
-        // Nobody answers at that address: the teacher's computer is off, or Happy Hallways is closed on it.
+        // Nobody answers at that address: the teacher's computer is off, or PackTrack is closed on it.
         if (error.type === 'peer-unavailable' || error.type === 'network' || error.type === 'server-error') {
           clearTimeout(giveUpTimer);
           stopWatching('unreachable');
@@ -286,7 +288,7 @@
     const timer = setInterval(() => flashTick++, 1000);
     return () => clearInterval(timer);
   });
-  const title = $derived(turnTitle(`${view?.className ? `${view.className} · ` : ''}Happy Hallways`, upNext, flashTick));
+  const title = $derived(turnTitle(`${view?.className ? `${view.className} · ` : ''}PackTrack`, upNext, flashTick));
 </script>
 
 <svelte:head>
@@ -298,7 +300,7 @@
 <div class="student">
   <header class="brand-row">
     <BrandMark size={26} />
-    <span>Happy Hallways</span>
+    <span>PackTrack</span>
   </header>
 
   {#if reach === 'live' && view}

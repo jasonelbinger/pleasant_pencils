@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { afterNavigate, goto } from '$app/navigation';
   import { page, updated } from '$app/state';
   import { onMount } from 'svelte';

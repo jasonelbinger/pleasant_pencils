@@ -1,23 +1,9 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import SettingsTabs from '#lib/SettingsTabs.svelte';
-  import { siteUrl } from '#lib/guides.ts';
-  import { supportEmail, supportMailto } from '#lib/support.ts';
-
-  const title = 'Privacy · Happy Hallways digital hall pass';
-  const description =
-    "Happy Hallways keeps your classes and passes in your own browser. No accounts, no cookies, no ads, and no student data on our servers, ever.";
 </script>
-
-<svelte:head>
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href="{siteUrl}/privacy" />
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:url" content="{siteUrl}/privacy" />
-  <meta property="og:image" content="{siteUrl}/og-image.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-</svelte:head>
+<svelte:head><title>Privacy · PackTrack</title><meta name="description" content="How PackTrack handles classroom records and connected devices." /></svelte:head>
 
 <div class="page site-prose">
   <SettingsTabs />
@@ -30,22 +16,21 @@
   <section class="card">
     <h2>Your class stays on your computer</h2>
     <p>
-      Happy Hallways has no accounts and no sign-in. Your classes, students and passes are stored by your browser on your own
-      computer and are never uploaded to us or to anyone else. A backup is a file you download yourself.
+      PackTrack has no accounts and no sign-in. Your classes, students and passes are stored by your browser on your own
+      computer. Optional connected devices receive relevant classroom data. A backup is a file you download yourself; it is not automatically encrypted.
     </p>
     <p>
       Your students' full names are kept on your computer, so you can tell them apart and see the same student across your
-      classes. Screens students can see, the kiosk and their own devices, only ever show a first name and the first few
-      letters of the last name. Your backup file holds full names, so keep it somewhere only you can open.
+      classes. The hall pass kiosk uses shortened names. Some other tools may show the roster names entered by the teacher. Your backup may hold full names and other classroom records, so keep it somewhere only you can open.
     </p>
     <p>
-      If you take attendance, Happy Hallways also keeps when each student arrived, and whether they were tardy or
-      absent, on your computer only. It's your own log for your class, not your school's official attendance, which stays
+      If you take attendance, PackTrack also keeps when each student arrived, and whether they were tardy or
+      absent, in your browser. It's your own log for your class, not your school's official attendance, which stays
       in your school's own system.
     </p>
     <p>
       If you turn on PINs for a class, each student also has a short PIN to type at the kiosk, or to set up their own
-      device for passes. Happy Hallways makes these up, or you can choose them. Never use real student ID
+      device for passes. PackTrack makes these up, or you can choose them. Never use real student ID
       numbers.
     </p>
   </section>
@@ -54,14 +39,10 @@
     <h2>The kiosk by your door</h2>
     <p>
       A paired kiosk talks directly to your computer over an encrypted connection. To find each other, the two devices
-      are introduced by a small matchmaking server run by teacher.dev. It sees only a random address for each device,
-      stores nothing, and never receives your class or pass data.
+      are introduced by a small matchmaking server run by teacher.dev. The service helps establish the connection; classroom messages travel over WebRTC.
     </p>
     <p>
-      Some school networks block devices from talking directly. Then the encrypted data is passed along by a relay run
-      by <a href="https://developers.cloudflare.com/realtime/turn/" target="_blank" rel="noopener noreferrer">Cloudflare</a>,
-      which can't read it.
-      Google's public connection service helps each device learn its own network address; it sees no class data.
+      Some school networks block devices from talking directly. Then encrypted connection traffic may be carried by a configured relay service. Google's public connection service helps each device learn its own network address; it sees no class data.
     </p>
     <p>
       Your computer decides who may leave; the kiosk asks it every time. The kiosk keeps a copy of your students' short
@@ -74,7 +55,7 @@
     <h2>Students' own devices</h2>
     <p>
       If you turn on student devices, students who have the class code can see, on their own device, whether passes are open and how
-      many students are out or waiting at each place. Never who: students' names stay on the kiosk, in your room. Their
+      many students are out or waiting at each place. Depending on the classroom settings and whether a device has been set up, it may also show shortened names. Their
       device connects straight to your computer, the same way the kiosk does.
     </p>
     <p>
@@ -96,27 +77,21 @@
   <section class="card" aria-labelledby="where-title">
     <h2 id="where-title">Where your students' information is</h2>
     <p>
-      <strong>Only on your computer.</strong> Your classes, students, passes and history live in your browser on your own
-      computer. None of it is ever sent to a server we run, and we can't see it.
+      <strong>Stored in your browser.</strong> Classroom records live in your browser; connected devices and backup files can contain copies of relevant data.
     </p>
     <p>
       Students' devices talk only to your computer. A student's device keeps one random code that means nothing anywhere
-      else. Our matchmaking server sees only random device addresses, and the relay carries encrypted data it can't read.
+      else. The configured matchmaking and relay services may process connection metadata.
     </p>
   </section>
 
   <section class="card">
     <h2>No tracking</h2>
     <p>
-      Happy Hallways doesn't use cookies or ads, and we don't share, sell or otherwise transfer any visitor data. To see
-      how many people visit, we use
-      <a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer"
-        >Cloudflare Web Analytics</a
-      >, which counts page views without cookies or anything that identifies you, and never sees your class or pass data.
-      The fonts load from Google Fonts, which sees a request from your browser like any website would.
+      PackTrack uses browser storage for classroom records. The inherited app includes Cloudflare Web Analytics integration when configured. Fonts load from Google Fonts, which receives browser requests. Hosting and connection providers may receive technical request information.
     </p>
     <p>
-      Questions or concerns? Email <a href={supportMailto('Happy Hallways privacy')}>{supportEmail}</a>.
+      Use only your school's approved data handling procedures. This summary is not a certification of compliance with student privacy laws.
     </p>
   </section>
 </div>

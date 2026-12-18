@@ -17,7 +17,7 @@
   "private": true,
   "scripts": {
     "dev": "vite dev --host 0.0.0.0 --port 8000",
-    "build": "vite build",
+    "build": "node scripts/third-party-notices.mjs && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 8000",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "format": "prettier --write .",

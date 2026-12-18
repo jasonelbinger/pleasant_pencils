@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { onMount } from 'svelte';
   import { account } from '#lib/account.svelte.ts';
   import Icon from '#lib/Icon.svelte';
@@ -17,7 +19,7 @@
   onMount(() => (running = true));
   const returning = $derived(running && (onboarding.welcomed || account.classes.length > 0));
 
-  const title = 'PackTrack · The Wolfpack classroom hub';
+  const title = 'PackTrack · Your classroom hub';
   const description =
     'A teacher-created classroom hub for digital hall passes and pencil borrowing.';
   const url = 'https://packtrack-kbb2.onrender.com/welcome';
@@ -62,7 +64,7 @@
   <main>
     <section class="hero">
       <div class="copy">
-        <p class="welcome-eyebrow">Wolf Lake Middle School · Classroom hub</p>
+        <p class="welcome-eyebrow">Classroom management</p>
         <h1>Hall passes. Pencils. One classroom hub.</h1>
         <p class="lede">
           Students sign out for bathroom passes or borrow pencils with a tap. Teachers manage limits, track activity and keep lessons moving.

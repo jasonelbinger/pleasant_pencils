@@ -1,3 +1,7 @@
+# PackTrack
+
+An independent adaptation of Happy Hallways, with classroom management features. See [NOTICE.txt](NOTICE.txt), [LICENSE.txt](LICENSE.txt) and [licensing notes](docs/licensing.md). The following original Happy Hallways documentation is retained for reference; some deployment details differ in PackTrack.
+
 # Happy Hallways
 
 A classroom hall pass, at [happyhallways.com](https://happyhallways.com). A kiosk

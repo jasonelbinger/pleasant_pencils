@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { goto } from '$app/navigation';
   import Icon from '#lib/Icon.svelte';
   import { updateOnboarding } from '#lib/onboarding.svelte.ts';

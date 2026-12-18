@@ -1,3 +1,4 @@
+// Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
 import type { DestinationColor, DestinationIcon } from './destinations';
 
 /**

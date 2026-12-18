@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import ClassroomTransfer from '#lib/ClassroomTransfer.svelte';
   import SettingsTabs from '#lib/SettingsTabs.svelte';
   import { fullBackup, restoreFull } from '#lib/packtrackBackup.ts';

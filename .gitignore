@@ -28,3 +28,6 @@ docs/teacher-feedback.md
 build/
 # Private CRM feedback research (SQLite + reports); never commit (public repo)
 research/
+
+# Generated at build time
+static/third-party-notices.txt

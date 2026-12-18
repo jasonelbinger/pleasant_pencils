@@ -1,0 +1,9 @@
+PackTrack — independent adaptation of Happy Hallways
+
+Based on Happy Hallways (https://github.com/teacherdotdev/happy-hallways).
+Copyright 2026 Collins Wyatt, Elliot Roe, and Duncan Johnson.
+Licensed under the Apache License, Version 2.0 (see LICENSE.txt).
+
+Modified for PackTrack in 2026. Changes include classroom branding, pencil loans, attendance, seating, participation, classroom display, inventory, help queue, assignments, behavior tracking, substitute tools, backups and device integration.
+
+PackTrack is not endorsed by or affiliated with the original authors or any school or district. Third-party components retain their respective licenses.

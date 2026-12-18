@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { goto, replaceState } from '$app/navigation';
   import { page, updated } from '$app/state';
   import { onMount } from 'svelte';
@@ -345,7 +347,7 @@
 {/snippet}
 
 <svelte:head>
-  <title>Happy Hallways kiosk</title>
+  <title>PackTrack kiosk</title>
   <!-- The kiosk screen is for a classroom door, not for search results. -->
   <meta name="robots" content="noindex" />
 </svelte:head>
@@ -362,7 +364,7 @@
       {#if reconnecting}
         <h1>Reconnect this kiosk</h1>
         <p class="lede">
-          On the teacher's laptop, open Happy Hallways and choose <strong>Reconnect</strong> on Home. Then type the 6-digit
+          On the teacher's laptop, open PackTrack and choose <strong>Reconnect</strong> on Home. Then type the 6-digit
           code here, or scan the QR code with this device's camera. Students who came back in here are kept.
         </p>
       {:else}
@@ -377,7 +379,7 @@
           <p class="lede">This device is no longer the kiosk. A different one was paired on the teacher's laptop.</p>
         {/if}
         <p class="lede">
-          On the teacher's laptop, open Happy Hallways and go to <strong>Kiosk → Pair a device</strong>. Then type the 6-digit
+          On the teacher's laptop, open PackTrack and go to <strong>Kiosk → Pair a device</strong>. Then type the 6-digit
           code here, or scan the QR code with this device's camera.
         </p>
       {/if}
@@ -411,7 +413,7 @@
   {:else}
     <header class="door-head">
       <div>
-        <p class="door-eyebrow">{cls?.name ?? 'Happy Hallways'}</p>
+        <p class="door-eyebrow">{cls?.name ?? 'PackTrack'}</p>
         <h1>{cls && showHelp ? 'Request help' : paired && cls && showPencils ? 'Borrow a pencil' : cls || !following ? 'Tap your name' : 'No class right now'}</h1>
       </div>
       {#if setup()?.room && !(cls && (showHelp || paired && showPencils))}
@@ -420,7 +422,7 @@
       {/if}
       {#if paired && door.status === 'live' && door.laptopOutdated}
         <!-- An older version on the teacher's computer can't answer this kiosk; returns are still kept here. -->
-        <p class="connection"><span class="dot"></span>Your teacher's computer needs to reload Happy Hallways</p>
+        <p class="connection"><span class="dot"></span>Your teacher's computer needs to reload PackTrack</p>
       {:else if paired && door.status === 'live'}
         <p class="connection live"><span class="dot"></span>Connected</p>
       {:else if paired}

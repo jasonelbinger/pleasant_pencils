@@ -1,11 +1,13 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import type { Snippet } from 'svelte';
 
   let { children }: { children?: Snippet } = $props();
 </script>
 
 <header class="welcome-header">
-  <a class="wordmark" href="/welcome"><img src="/wolf-lake.webp" alt="Wolf Lake Middle School" width="64" height="64" style="object-fit:contain"/>PackTrack</a>
+  <a class="wordmark" href="/welcome"><img src="/packtrack.svg" alt="" width="64" height="64" style="object-fit:contain"/>PackTrack</a>
   <nav aria-label="Site">{@render children?.()}</nav>
 </header>
 

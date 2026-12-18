@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { goto } from '$app/navigation';
   import {
     account,
@@ -74,7 +76,7 @@
 </script>
 
 <svelte:head>
-  <title>Kiosk · Happy Hallways</title>
+  <title>Kiosk · PackTrack</title>
 </svelte:head>
 
 {#snippet pinForm()}
@@ -175,13 +177,13 @@
             </div>
           {:else if kioskOnline()}
             <p class="muted small">
-              The kiosk asks this laptop before anyone leaves. Keep Happy Hallways open and awake here all day, with the
+              The kiosk asks this laptop before anyone leaves. Keep PackTrack open and awake here all day, with the
               lid open.
             </p>
           {:else}
             <p class="muted small">
               {kiosk.lastSeenAt ? `Last connected at ${time(kiosk.lastSeenAt)}. ` : ''}Until it reconnects, students can
-              only come back in there; those returns arrive when it does. Keep Happy Hallways open and awake on this laptop.
+              only come back in there; those returns arrive when it does. Keep PackTrack open and awake on this laptop.
             </p>
             <div><button class="btn btn-primary" onclick={() => pair(true)}>Reconnect</button></div>
           {/if}

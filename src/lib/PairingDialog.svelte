@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { onMount } from 'svelte';
   import { account } from './account.svelte';
   import Icon from './Icon.svelte';

@@ -1,4 +1,6 @@
 <script lang="ts">
+  // Modified for PackTrack in 2026; derived from Happy Hallways (Apache-2.0).
+
   import { account, resetPassAllowance, setOverdueChime, setPassAllowance, setPassOptions } from '#lib/account.svelte.ts';
   import AttendanceOptions from '#lib/AttendanceOptions.svelte';
   import { shortDate } from '#lib/passes.ts';
@@ -213,7 +215,7 @@
   <RequestCard
     title="Need a setting we didn't think of?"
     text="Email us, and we'll add it."
-    subject="Happy Hallways: a pass option idea"
+    subject="PackTrack: a pass option idea"
   />
 </div>
 
