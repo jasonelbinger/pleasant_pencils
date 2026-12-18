@@ -63,7 +63,7 @@
         <p class="eyebrow">Backup</p>
         <h2>Download a backup</h2>
         <p class="muted small">
-          One file with every class, student, hall pass, pencil checkout, equipment checkout, seating chart, classroom display board, classroom profile, settings and kiosk pairing. It holds your
+          One file with every class, student, hall pass, pencil checkout, equipment checkout, participation record, seating chart, classroom display board, classroom profile, settings and kiosk pairing. It holds your
           students' full names, so keep it somewhere only you can open.
           {#if account.lastExportedAt}
             Last backed up {daysSinceExport === 0 ? 'today' : `${shortDate(account.lastExportedAt)}, ${daysSinceExport} ${daysSinceExport === 1 ? 'day' : 'days'} ago`}.
@@ -121,7 +121,7 @@
     <div class="dialog">
       <h2 id="replace-title">Replace everything?</h2>
       <p class="muted">
-        All the classes, students, passes, pencil records, equipment checkouts, seating charts and classroom display boards included in the backup will be replaced by the ones in the file. Anything not in
+        All the classes, students, passes, pencil records, equipment checkouts, participation records, seating charts and classroom display boards included in the backup will be replaced by the ones in the file. Anything not in
         the file will be lost.
       </p>
       <fieldset class="whose">

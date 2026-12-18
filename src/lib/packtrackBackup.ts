@@ -1,13 +1,14 @@
 import {readSeating,validData,seatingKey} from './seating';
 import {readDisplay,validDisplay,displayKey} from './classroomDisplay';
 import {readInventory,validInventory,inventoryKey} from './inventory';
+import {readParticipation,validParticipation,participationKey,pickerScreenKey} from './participation';
 import { exportAccount, importAccount, accountVersion } from './account.svelte';
 import { read, pencilKey, defaultBrand, type PencilData, dayOf } from './pencils';
 import { download } from './csv';
 export async function fullBackup() {
   const pencils=read(); const hallway=exportAccount(); const at=new Date().toISOString();
   pencils.lastBackupAt=at;
-  const payload=JSON.stringify({app:'packtrack',version:1,hallway,pencils,seating:readSeating(),display:readDisplay(),inventory:readInventory()},null,2);
+  const payload=JSON.stringify({app:'packtrack',version:1,hallway,pencils,seating:readSeating(),display:readDisplay(),inventory:readInventory(),participation:readParticipation()},null,2);
   download('packtrack-'+dayOf()+'.json',payload,'application/json');
   if(navigator.locks) await navigator.locks.request(pencilKey,()=>{const current=read();current.lastBackupAt=at;localStorage.setItem(pencilKey,JSON.stringify(current));});
   window.dispatchEvent(new Event(pencilKey));
@@ -19,9 +20,12 @@ export function restoreFull(text:string,own:boolean) {
   if(p.seating!==undefined&&!validData(p.seating))throw Error('Invalid seating charts in backup.');
   if(p.display!==undefined&&!validDisplay(p.display))throw Error('Invalid classroom display in backup.');
   if(p.inventory!==undefined&&!validInventory(p.inventory))throw Error('Invalid classroom inventory in backup.');
+  if(p.participation!==undefined&&!validParticipation(p.participation))throw Error('Invalid participation records in backup.');
+  const previousPickerScreen=localStorage.getItem(pickerScreenKey);
+  const previousParticipation=localStorage.getItem(participationKey);
   const previousInventory=localStorage.getItem(inventoryKey);
   const previousDisplay=localStorage.getItem(displayKey);
   const previousSeating=localStorage.getItem(seatingKey);
   const previous=localStorage.getItem(pencilKey);
-  try{localStorage.setItem(pencilKey,JSON.stringify(pencils));if(p.seating!==undefined)localStorage.setItem(seatingKey,JSON.stringify(p.seating));else localStorage.removeItem(seatingKey);if(p.display!==undefined)localStorage.setItem(displayKey,JSON.stringify(p.display));else localStorage.removeItem(displayKey);if(p.inventory!==undefined)localStorage.setItem(inventoryKey,JSON.stringify(p.inventory));else localStorage.removeItem(inventoryKey);importAccount(p.hallway,own);}catch(e){if(previousInventory===null)localStorage.removeItem(inventoryKey);else localStorage.setItem(inventoryKey,previousInventory);if(previousDisplay===null)localStorage.removeItem(displayKey);else localStorage.setItem(displayKey,previousDisplay);if(previousSeating===null)localStorage.removeItem(seatingKey);else localStorage.setItem(seatingKey,previousSeating);if(previous===null)localStorage.removeItem(pencilKey);else localStorage.setItem(pencilKey,previous);throw e;}
+  try{localStorage.setItem(pencilKey,JSON.stringify(pencils));if(p.seating!==undefined)localStorage.setItem(seatingKey,JSON.stringify(p.seating));else localStorage.removeItem(seatingKey);if(p.display!==undefined)localStorage.setItem(displayKey,JSON.stringify(p.display));else localStorage.removeItem(displayKey);if(p.inventory!==undefined)localStorage.setItem(inventoryKey,JSON.stringify(p.inventory));else localStorage.removeItem(inventoryKey);if(p.participation!==undefined)localStorage.setItem(participationKey,JSON.stringify(p.participation));else localStorage.removeItem(participationKey);localStorage.removeItem(pickerScreenKey);importAccount(p.hallway,own);}catch(e){if(previousPickerScreen===null)localStorage.removeItem(pickerScreenKey);else localStorage.setItem(pickerScreenKey,previousPickerScreen);if(previousParticipation===null)localStorage.removeItem(participationKey);else localStorage.setItem(participationKey,previousParticipation);if(previousInventory===null)localStorage.removeItem(inventoryKey);else localStorage.setItem(inventoryKey,previousInventory);if(previousDisplay===null)localStorage.removeItem(displayKey);else localStorage.setItem(displayKey,previousDisplay);if(previousSeating===null)localStorage.removeItem(seatingKey);else localStorage.setItem(seatingKey,previousSeating);if(previous===null)localStorage.removeItem(pencilKey);else localStorage.setItem(pencilKey,previous);throw e;}
 }

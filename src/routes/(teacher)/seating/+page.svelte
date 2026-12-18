@@ -3,10 +3,10 @@
  import {page} from '$app/state';
  import {account,classStudents,findClass,isAbsent,markAttendance} from '#lib/account.svelte.ts';
  import {displayName} from '#lib/roster.ts';
- import {readSeating,saveSeating,emptyData,newChart,preset,solve,violations,makeGroups,shuffled,seatingKey,type Chart,type Desk,type Rule} from '#lib/seating.ts';
+ import {readSeating,saveSeating,emptyData,newChart,preset,solve,violations,makeGroups,seatingKey,type Chart,type Desk,type Rule} from '#lib/seating.ts';
  let data=$state(emptyData()),ready=$state(false),error=$state(''),message=$state('');
  let classId=$state(''),mode=$state<'assign'|'design'|'attendance'>('assign'),selected=$state(''),selectedStudent=$state(''),deskCount=$state(30),layout=$state('rows'),layoutName=$state('');
- let kind=$state<Rule['kind']>('zone'),a=$state(''),b=$state(''),distance=$state(20),groupSize=$state(4),groups=$state<string[][]>([]),picked=$state(''),undo=$state<Chart|null>(null);
+ let kind=$state<Rule['kind']>('zone'),a=$state(''),b=$state(''),distance=$state(20),groupSize=$state(4),groups=$state<string[][]>([]),undo=$state<Chart|null>(null);
  let board:HTMLDivElement=$state()!;
  const cls=$derived(findClass(classId));
  const students=$derived(classStudents(cls).filter(s=>s.status==='current'));
@@ -19,7 +19,7 @@
  const problems=$derived(chart?violations(chart,ids,chart.assignments,true):[]);
  onMount(()=>{try{data=readSeating();ready=true;const requested=page.url.searchParams.get('class');chooseClass(requested&&findClass(requested)?requested:account.activeClass?.id??account.classes[0]?.id??'');if(page.url.searchParams.get('mode')==='attendance')mode='attendance';}catch(e){error=String(e);}
  const reload=(e:StorageEvent)=>{if(e.key===seatingKey){try{data=readSeating();undo=null;}catch(err){error=String(err);}}};window.addEventListener('storage',reload);return()=>window.removeEventListener('storage',reload);});
- function chooseClass(id:string){classId=id;selected='';selectedStudent='';undo=null;groups=[];picked='';a='';b='';if(!id||!ready)return;if(!data.charts[id]){const next=$state.snapshot(data);next.charts[id]=newChart(Math.max(30,classStudents(findClass(id)).filter(s=>s.status==='current').length));persist(next);}deskCount=data.charts[id]?.desks.length??30;}
+ function chooseClass(id:string){classId=id;selected='';selectedStudent='';undo=null;groups=[];a='';b='';if(!id||!ready)return;if(!data.charts[id]){const next=$state.snapshot(data);next.charts[id]=newChart(Math.max(30,classStudents(findClass(id)).filter(s=>s.status==='current').length));persist(next);}deskCount=data.charts[id]?.desks.length??30;}
  function persist(next:typeof data){try{saveSeating(next);data=next;error='';return true;}catch(e){error=String(e);return false;}}
  function edit(fn:(c:Chart)=>void){if(!chart)return;const next=$state.snapshot(data);const prev=$state.snapshot(chart);fn(next.charts[classId]);if(persist(next))undo=prev;}
  function undoLast(){if(!undo)return;const next=$state.snapshot(data);next.charts[classId]=undo;if(persist(next))undo=null;}
@@ -68,7 +68,7 @@
  <div class="fields"><label>Rule<select bind:value={kind} onchange={()=>b=''}><option value="zone">Required zone</option><option value="fixed">Fixed desk</option><option value="apart">Keep apart</option><option value="together">Keep together</option></select></label><label>Student<select bind:value={a}><option value="">Choose student</option>{#each students as s}<option value={s.id}>{displayName(s)}</option>{/each}</select></label>
  {#if kind==='zone'}<label>Zone<select bind:value={b}><option value="">Choose zone</option>{#each [...new Set(chart.desks.flatMap(d=>d.tags))] as tag}<option value={tag}>{tag}</option>{/each}</select></label>{:else if kind==='fixed'}<label>Desk<select bind:value={b}><option value="">Choose desk</option>{#each chart.desks.filter(d=>!d.unavailable) as d}<option value={d.id}>{d.label}</option>{/each}</select></label>{:else}<label>Other student<select bind:value={b}><option value="">Choose student</option>{#each students.filter(s=>s.id!==a) as s}<option value={s.id}>{displayName(s)}</option>{/each}</select></label><label>{kind==='apart'?'Minimum':'Maximum'} distance<input type="number" min="1" max="140" bind:value={distance}/></label>{/if}<button class="btn btn-primary" disabled={!a||!b} onclick={addRule}>Add rule</button></div>
  {#each chart.rules as r (r.id)}<div class="rule"><span>{name(r.a)} — {r.kind==='zone'?'zone '+r.b:r.kind==='fixed'?'desk '+(chart.desks.find(d=>d.id===r.b)?.label??'(missing)'):r.kind+' '+name(r.b)+' ('+r.distance+'%)'}</span><button class="btn" onclick={()=>edit(c=>c.rules=c.rules.filter(x=>x.id!==r.id))}>Remove</button></div>{:else}<p>No required rules yet.</p>{/each}</section>
- <section><h2>Random groups and student picker</h2><p>Uses today's present roster. Groups honor keep-apart and keep-together rules.</p><div class="toolbar"><label>Maximum group size<input type="number" min="1" max="100" bind:value={groupSize}/></label><button class="btn" onclick={randomGroups}>Generate groups</button><button class="btn" disabled={!present.length} onclick={()=>picked=shuffled(present)[0]??''}>Pick a student</button></div>{#if picked}<h3>{name(picked)}</h3>{/if}<div class="group-grid">{#each groups as g,i}<div><strong>Group {i+1}</strong>{#each g as id}<p>{name(id)}</p>{/each}</div>{/each}</div></section>
+ <section><h2>Random groups and student picker</h2><p>Uses today's present roster. Groups honor keep-apart and keep-together rules.</p><div class="toolbar"><label>Maximum group size<input type="number" min="1" max="100" bind:value={groupSize}/></label><button class="btn" onclick={randomGroups}>Generate groups</button><a class="btn" href={'/participation?class='+encodeURIComponent(classId)}>Open spinner / popsicle sticks</a></div><div class="group-grid">{#each groups as g,i}<div><strong>Group {i+1}</strong>{#each g as id}<p>{name(id)}</p>{/each}</div>{/each}</div></section>
  </div>
  {:else if ready}<p>Import or create a class roster first.</p>{/if}
 </div>
