@@ -278,3 +278,32 @@ test('with PINs off, a first name two Absent students share sends them to the te
   const marks = (await saved(page)).attendance;
   expect(marks.every((mark: { status: string }) => mark.status === 'absent')).toBe(true);
 });
+
+
+test('Attendance is accessible from the sidebar and uses the existing class records', async ({ page }) => {
+  await setUp(page, 2, { graceMinutes: 5, absentAfterMinutes: 30 });
+  await page.goto('/classes/p1');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Attendance', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Attendance', exact: true })).toBeVisible();
+  const attendance = page.getByRole('region', { name: "Today's attendance" });
+  await attendance.getByLabel('Mark Jordan E.').selectOption('absent');
+  await expect(attendance.getByRole('row', { name: /Jordan E\./ })).toContainText('Absent');
+  await page.getByRole('link', { name: 'Attendance on seating chart' }).click();
+  await expect(page.getByRole('button', { name: 'Attendance', exact: true })).toHaveClass(/btn-primary/);
+  await page.goto('/classes/p1');
+  await expect(page.getByRole('region', { name: "Today's attendance" }).getByRole('row', { name: /Jordan E\./ })).toContainText('Absent');
+});
+
+test('Teacher Profile is accessible in Setup and saves to the existing pencil profile', async ({ page }) => {
+  await setUp(page, 2, { graceMinutes: 5, absentAfterMinutes: 30 });
+  await page.goto('/classes/p1');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Teacher Profile' }).click();
+  await page.getByLabel('Teacher display name').fill('Ms. Sample');
+  await page.getByLabel('Grade / subject').fill('Science');
+  await page.getByRole('button', { name: 'Save classroom profile' }).click();
+  await expect(page.getByText('Classroom profile saved.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Teacher display name')).toHaveValue('Ms. Sample');
+  await page.goto('/pencils');
+  await expect(page.getByText('Ms. Sample · Science')).toBeVisible();
+});

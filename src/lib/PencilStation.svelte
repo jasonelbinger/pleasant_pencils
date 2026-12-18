@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { account, classStudents, findClass, asksForPins } from '#lib/account.svelte.ts';
   import { displayName } from '#lib/roster.ts';
-  import { pencilKey, fresh, read, change, dayOf, monday, rulesFor, available, counts, liveLoans, openSupplyReminders, pencilNumbers, freePencilNumbers, outstandingPencils, setPencilNumbers, returnPencil, defaultBrand, type ClassroomBrand, type Rules } from '#lib/pencils.ts';
+  import { pencilKey, fresh, read, change, dayOf, monday, rulesFor, available, counts, liveLoans, openSupplyReminders, pencilNumbers, freePencilNumbers, outstandingPencils, setPencilNumbers, returnPencil, defaultBrand, type Rules } from '#lib/pencils.ts';
   import { checkoutPencil } from '#lib/pencil-service.ts';
   let { teacher = false }: { teacher?: boolean } = $props();
   let data = $state(fresh());
@@ -26,18 +26,8 @@
   let exceptionLimit = $state(3);
   let extraSupply = $state(1);
   let clock = $state(new Date());
-  let brandDraft = $state({...defaultBrand});
-  let brandDirty = $state(false);
   const brand = $derived(data.brand);
   const brandColor = $derived(/^#[0-9a-f]{6}$/i.test(brand.color) ? brand.color : defaultBrand.color);
-  $effect(()=>{ if(ready && !brandDirty) brandDraft={...data.brand}; });
-  function editBrand<K extends keyof ClassroomBrand>(key:K,value:ClassroomBrand[K]) { brandDirty=true; brandDraft[key]=value; }
-  async function saveBrand(event:SubmitEvent) { event.preventDefault(); const next={...$state.snapshot(brandDraft)}; if(await write(d=>{d.brand=next;})){brandDirty=false;message='Classroom profile saved.';} }
-  async function uploadLogo(event:Event) {
-    const file=(event.currentTarget as HTMLInputElement).files?.[0]; if(!file)return;
-    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){error='Choose a PNG, JPEG or WebP image under 5 MB.';return;}
-    try { const bitmap=await createImageBitmap(file);const scale=Math.min(1,480/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');if(!ctx){bitmap.close();throw new Error('Could not read logo.');}ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();editBrand('logo',canvas.toDataURL('image/png'));error=''; }catch(e){error='Could not load that image.';}
-  }
   const activeId = $derived(account.activeClass?.id ?? '');
   const cls = $derived(findClass(activeId));
   const students = $derived(classStudents(cls).filter(s=>s.status==='current').sort((a,b)=>displayName(a).localeCompare(displayName(b))));
@@ -112,24 +102,7 @@
       {/if}
     {:else}
       <section class="panel"><h2>Backups</h2><p>One backup includes hall passes, rosters, pencil history and classroom settings.</p><a class="btn btn-primary" href="/settings">Download full PackTrack backup</a></section>
-      <section class="panel"><h2>Classroom profile</h2>
-        <p class="muted">Each teacher sets up their own browser. These settings appear on both Pencil Station screens and stay on this device.</p>
-        <form class="profile-form" onsubmit={saveBrand}>
-          <div class="fields">
-            <label>School name<input maxlength="100" value={brandDraft.school} oninput={e=>editBrand('school',e.currentTarget.value)}/></label>
-            <label>Teacher display name<input maxlength="80" placeholder="Ms. Smith" value={brandDraft.teacher} oninput={e=>editBrand('teacher',e.currentTarget.value)}/></label>
-            <label>Room number<input maxlength="30" placeholder="827" value={brandDraft.room} oninput={e=>editBrand('room',e.currentTarget.value)}/></label>
-            <label>Grade / subject<input maxlength="80" placeholder="7th Grade ELA" value={brandDraft.subject} oninput={e=>editBrand('subject',e.currentTarget.value)}/></label>
-          </div>
-          <label>Welcome message<input maxlength="120" value={brandDraft.welcome} oninput={e=>editBrand('welcome',e.currentTarget.value)}/></label>
-          <label>Borrowing instructions<input maxlength="200" value={brandDraft.instructions} oninput={e=>editBrand('instructions',e.currentTarget.value)}/></label>
-          <label>School color<input type="color" value={brandDraft.color} oninput={e=>editBrand('color',e.currentTarget.value)}/></label>
-          <label>School logo (PNG, JPEG or WebP)<input type="file" accept="image/png,image/jpeg,image/webp" onchange={uploadLogo}/></label>
-          {#if brandDraft.logo}<div class="actions"><img class="school-logo" src={brandDraft.logo} alt="Logo preview"/><button type="button" class="btn" onclick={()=>editBrand('logo','')}>Remove logo</button></div>{/if}
-          <p class="muted">Use an approved school image. <a href="https://wolflakems.ocps.net/athletics-home" target="_blank" rel="noopener noreferrer">Wolf Lake athletics logo source</a>. This is an independent classroom tool, not an official district service.</p>
-          <div class="actions"><button class="btn btn-primary" type="submit">Save classroom profile</button><button class="btn" type="button" onclick={()=>{brandDraft={...data.brand};brandDirty=false;}}>Discard changes</button></div>
-        </form>
-      </section>
+      <section class="panel"><h2>Classroom profile</h2><p class="muted">Change your teacher name, school, subject and logo in Setup.</p><div><a class="btn" href="/teacher-profile">Edit teacher profile</a></div></section>
       <section class="panel"><h2>Parent contact reminders</h2><p class="muted">When a student reaches a daily, weekly or monthly allowance, a reminder appears here. One per student per week. No messages are sent automatically.</p>
         {#each openSupplyReminders(data) as reminder (reminder.id)}
           <div class="history"><div><strong>{reminder.name} · {reminder.className}</strong><p>{reminder.reason} · {reminder.day}</p><p>Contact parent/guardian about pencil supplies.</p></div><button class="btn" onclick={()=>write(d=>{const r=d.reminders?.find(x=>x.id===reminder.id);if(r)r.contacted=new Date().toISOString();})}>Mark contacted</button></div>
@@ -186,7 +159,7 @@
   {/if}
 </div>
 <style>
-  .branded{border-top:6px solid var(--school-color);border-radius:12px;padding:16px;background:var(--surface, #fff);color:var(--text, #172033);border-bottom:1px solid #a9b9af}.identity{display:flex;align-items:center;gap:14px;min-width:0}.school-logo{width:76px;height:76px;object-fit:contain;border-radius:6px;background:white}.pencil-mark{font-size:42px;color:var(--school-color)}.school-name{font-weight:700;color:var(--school-color)}.profile-form{display:grid;gap:12px}.branded .eyebrow{color:var(--school-color)}
+  .branded{border-top:6px solid var(--school-color);border-radius:12px;padding:16px;background:var(--surface, #fff);color:var(--text, #172033);border-bottom:1px solid #a9b9af}.identity{display:flex;align-items:center;gap:14px;min-width:0}.school-logo{width:76px;height:76px;object-fit:contain;border-radius:6px;background:white}.pencil-mark{font-size:42px;color:var(--school-color)}.school-name{font-weight:700;color:var(--school-color)}.branded .eyebrow{color:var(--school-color)}
   .pencils{max-width:960px;margin:0 auto;padding:20px;display:grid;gap:18px;color:inherit}
   .kiosk{max-width:760px;padding:clamp(12px,3vw,32px)}
   .heading,.actions,.history,.supply{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}

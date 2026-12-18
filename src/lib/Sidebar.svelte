@@ -27,6 +27,8 @@
   <nav class="nav" aria-label="Main">
     <a class="nav-link" class:active={path === '/'} href="/"><Icon name="home" />Home</a>
 
+    <a class="nav-link" class:active={path === '/attendance'} href="/attendance"><Icon name="clipboard-list" />Attendance</a>
+
     <button class="nav-toggle" aria-expanded={classesOpen} onclick={() => (classesOpen = !classesOpen)}>
       <Icon name="users" />Classes
       <span class="chevron"><Icon name="chevron-down" size={16} /></span>
@@ -41,6 +43,7 @@
     {/if}
 
     <p class="nav-label">Setup</p>
+    <a class="nav-link" class:active={path === '/teacher-profile'} href="/teacher-profile"><Icon name="user-round" />Teacher Profile</a>
     <a class="nav-link" class:active={path === '/roster'} href="/roster">
       <Icon name="contact" />Roster
     </a>

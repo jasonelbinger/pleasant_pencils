@@ -1,5 +1,6 @@
 <script lang="ts">
  import {onMount} from 'svelte';
+ import {page} from '$app/state';
  import {account,classStudents,findClass,isAbsent,markAttendance} from '#lib/account.svelte.ts';
  import {displayName} from '#lib/roster.ts';
  import {readSeating,saveSeating,emptyData,newChart,preset,solve,violations,makeGroups,shuffled,seatingKey,type Chart,type Desk,type Rule} from '#lib/seating.ts';
@@ -16,7 +17,7 @@
  const name=(id:string)=>{const s=students.find(s=>s.id===id);return s?displayName(s):'Former student';};
  const unassigned=$derived(students.filter(s=>!Object.values(chart?.assignments??{}).includes(s.id)));
  const problems=$derived(chart?violations(chart,ids,chart.assignments,true):[]);
- onMount(()=>{try{data=readSeating();ready=true;chooseClass(account.activeClass?.id??account.classes[0]?.id??'');}catch(e){error=String(e);}
+ onMount(()=>{try{data=readSeating();ready=true;const requested=page.url.searchParams.get('class');chooseClass(requested&&findClass(requested)?requested:account.activeClass?.id??account.classes[0]?.id??'');if(page.url.searchParams.get('mode')==='attendance')mode='attendance';}catch(e){error=String(e);}
  const reload=(e:StorageEvent)=>{if(e.key===seatingKey){try{data=readSeating();undo=null;}catch(err){error=String(err);}}};window.addEventListener('storage',reload);return()=>window.removeEventListener('storage',reload);});
  function chooseClass(id:string){classId=id;selected='';selectedStudent='';undo=null;groups=[];picked='';a='';b='';if(!id||!ready)return;if(!data.charts[id]){const next=$state.snapshot(data);next.charts[id]=newChart(Math.max(30,classStudents(findClass(id)).filter(s=>s.status==='current').length));persist(next);}deskCount=data.charts[id]?.desks.length??30;}
  function persist(next:typeof data){try{saveSeating(next);data=next;error='';return true;}catch(e){error=String(e);return false;}}
