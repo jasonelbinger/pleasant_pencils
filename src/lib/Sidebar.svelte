@@ -69,6 +69,7 @@
     <a class="nav-link" class:active={path === '/classroom-display'} href="/classroom-display"><Icon name="monitor" />Classroom Display</a>
     <a class="nav-link" class:active={path === '/seating'} href="/seating"><Icon name="users" />Seating Charts</a>
     <a class="nav-link" class:active={path === '/pencils'} href="/pencils"><Icon name="pencil" />Pencil Station</a>
+    <a class="nav-link" class:active={path === '/inventory'} href="/inventory"><Icon name="briefcase" />Classroom Inventory</a>
     <a class="nav-link" class:active={path === '/history'} href="/history"><Icon name="history" />History</a>
     <a class="nav-link" class:active={settingsTab} href="/settings"><Icon name="settings" />Settings</a>
 

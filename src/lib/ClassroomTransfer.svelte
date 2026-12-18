@@ -5,6 +5,7 @@
   import { exportAccount } from '#lib/account.svelte.ts';
   import { read } from '#lib/pencils.ts';
   import { readDisplay } from '#lib/classroomDisplay.ts';
+  import { readInventory } from '#lib/inventory.ts';
   import { readSeating } from '#lib/seating.ts';
   import { restoreFull } from '#lib/packtrackBackup.ts';
   import QrCode from '#lib/QrCode.svelte';
@@ -17,7 +18,7 @@
   function stop(){generation++;clearTimeout(timer);connection?.close();peer?.destroy();peer=null;connection=null;code='';busy=false;expires=0;}
   onDestroy(stop);
   function open(p:Peer){return new Promise<void>((resolve,reject)=>{if(p.open){resolve();return;}const timeout=setTimeout(()=>reject(Error('Could not reach pairing service.')),20000);p.once('open',()=>{clearTimeout(timeout);resolve();});p.once('error',()=>{clearTimeout(timeout);reject(Error('Pairing unavailable. Try again or use a backup.'));});});}
-  async function seal(secret:string){const iv=crypto.getRandomValues(new Uint8Array(12));const payload=JSON.stringify({app:'packtrack',version:1,hallway:exportAccount(),pencils:read(),seating:readSeating(),display:readDisplay()});const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(secret),new TextEncoder().encode(payload));return {app:'packtrack-encrypted',iv:Array.from(iv),data:Array.from(new Uint8Array(encrypted))};}
+  async function seal(secret:string){const iv=crypto.getRandomValues(new Uint8Array(12));const payload=JSON.stringify({app:'packtrack',version:1,hallway:exportAccount(),pencils:read(),seating:readSeating(),display:readDisplay(),inventory:readInventory()});const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(secret),new TextEncoder().encode(payload));return {app:'packtrack-encrypted',iv:Array.from(iv),data:Array.from(new Uint8Array(encrypted))};}
   async function restore(value:unknown,secret:string){
     const e=value as {app:string;iv:number[];data:number[]};
     if(e?.app!=='packtrack-encrypted'||!Array.isArray(e.iv)||e.iv.length!==12||!Array.isArray(e.data)||e.data.length>30_000_000)throw Error('Invalid transfer.');
@@ -39,7 +40,7 @@
 </script>
 <section class="card">
   <h2>Use another computer</h2>
-  <p class="muted">Copy your roster, schedule, hall passes, pencil records, seating charts, classroom boards and classroom profile. Both computers must be online for direct transfer. This does not synchronize later changes. Re-pair your kiosk on the new computer.</p>
+  <p class="muted">Copy your roster, schedule, hall passes, pencil records, classroom inventory, seating charts, classroom boards and classroom profile. Both computers must be online for direct transfer. This does not synchronize later changes. Re-pair your kiosk on the new computer.</p>
   <div class="row"><button class="btn btn-primary" disabled={busy} onclick={send}>Send classroom copy</button><button class="btn" onclick={saveFile} disabled={busy}>Download encrypted full backup</button>{#if busy || code}<button class="btn" onclick={()=>{stop();status='Transfer closed.';}}>Close transfer</button>{/if}</div>
   {#if code}<div class="stack"><p><strong>Private recovery / transfer code</strong></p><code style="overflow-wrap:anywhere">{code.match(/.{1,8}/g)?.join('-')}</code>{#if expires}<div style="width:160px"><QrCode text={location.origin+'/settings#transfer='+code} label="Private classroom transfer QR code"/></div>{/if}<p class="muted small">Do not share this code with students. Direct transfer expires in five minutes.</p></div>{/if}
   <label class="field">Enter transfer or backup recovery code<input autocomplete="off" bind:value={incoming} placeholder="32-character code"/></label>
