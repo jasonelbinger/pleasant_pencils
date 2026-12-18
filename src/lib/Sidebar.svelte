@@ -72,6 +72,7 @@
     <a class="nav-link" class:active={path === '/pencils'} href="/pencils"><Icon name="pencil" />Pencil Station</a>
     <a class="nav-link" class:active={path === '/inventory'} href="/inventory"><Icon name="briefcase" />Classroom Inventory</a>
     <a class="nav-link" class:active={path === '/help-queue'} href="/help-queue"><Icon name="hand" />Student Help Queue</a>
+    <a class="nav-link" class:active={path === '/assignments'} href="/assignments"><Icon name="clipboard-list" />Assignment Tracker</a>
     <a class="nav-link" class:active={path === '/substitute'} href="/substitute"><Icon name="clipboard-list" />Substitute Teacher</a>
     <a class="nav-link" class:active={path === '/history'} href="/history"><Icon name="history" />History</a>
     <a class="nav-link" class:active={settingsTab} href="/settings"><Icon name="settings" />Settings</a>
