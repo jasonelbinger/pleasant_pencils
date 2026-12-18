@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+import {emptyHelp,forSession,requestHelp,ownHelp,cancelHelp,updateHelp,validHelp,validAction} from '../src/lib/helpQueue';
+test('help requests are FIFO, deduplicated, private and scoped to class',()=>{
+ const a={id:'a',name:'Student A'},b={id:'b',name:'Student B'},d=forSession(emptyHelp(),'class1');
+ expect(()=>requestHelp(d,'1',a,'Other')).toThrow(/paused/);
+ d.enabled=true;
+ requestHelp(d,'1',a,'Directions');requestHelp(d,'2',b,'Technology');
+ expect(requestHelp(d,'3',a,'Other').id).toBe('1');
+ expect(requestHelp(d,'1',a,'Other').id).toBe('1');
+ expect(()=>requestHelp(d,'1',b,'Other')).toThrow();
+ expect(d.entries).toHaveLength(2);
+ expect(ownHelp(d,'b')).toEqual({session:'class1',enabled:true,current:{id:'2',category:'Technology',status:'waiting',position:2}});
+ expect(()=>cancelHelp(d,'b','1')).toThrow();
+ updateHelp(d,'1','helping');expect(ownHelp(d,'b').current?.position).toBe(1);
+ cancelHelp(d,'a','1');expect(ownHelp(d,'a').current).toBeUndefined();
+ updateHelp(d,'2','resolved');expect(ownHelp(d,'b').current).toBeUndefined();
+ expect(forSession(d,'class2').entries).toHaveLength(0);
+ expect(forSession(d,'class2').enabled).toBe(true);
+ expect(validHelp(d)).toBe(true);
+ expect(validAction({id:'x',session:'class1',action:'request',category:'bad'})).toBe(false);
+ expect(validAction({id:'x',session:'class1',action:'cancel',targetId:'1'})).toBe(true);
+});

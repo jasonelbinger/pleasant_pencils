@@ -29,6 +29,8 @@ import {
 } from './door.svelte';
 import { createPeer, keepAlive, studentLinkPrefix } from './peer';
 import { displayName } from './roster';
+import { helpKey } from './helpQueue';
+import { studentHelp, submitHelp } from './help-service';
 import type { LinkAction, OwnView, StudentLinkMessage, StudentMessage, StudentView } from './types';
 
 /**
@@ -311,6 +313,12 @@ function hear(connection: DataConnection, message: StudentMessage) {
     tokens.delete(connection);
     send(connection, { type: 'claim-ended' });
   }
+  if (message.type === 'help') {
+    const token=tokens.get(connection);
+    const held=token&&token===message.token?findClaim(token):null;
+    if(!held||!asksForPins(findClass(account.activeClass?.id)))return;
+    void submitHelp(message.request,held.studentId).then(result=>{send(connection,{type:'help-result',result});sendOwn(connection,true);});
+  }
   if (message.type === 'act') {
     const held = findClaim(message.token);
     if (!held) {
@@ -385,6 +393,7 @@ function ownView(studentId: string): OwnView {
     studentId,
     name: onDoor?.name ?? (anyClass ? displayName(anyClass) : 'You'),
     canAct: !!onDoor && asksForPins(findClass(account.activeClass?.id)),
+    help: studentHelp(studentId),
   };
   const pass = openPassFor(studentId);
   if (pass) {
@@ -461,8 +470,10 @@ onSave(serveStudentLink);
 onReload(serveStudentLink);
 
 if (typeof window !== 'undefined') {
+  window.addEventListener(helpKey,pushView);
   // Another tab answers the link, and tells this one how many are watching.
   window.addEventListener('storage', (event) => {
+    if(event.key===helpKey||event.key===null)pushView();
     if (event.key === viewersKey && studentLink.status === 'taken') studentLink.viewers = Number(event.newValue) || 0;
     if (event.key === setUpKey && studentLink.status === 'taken') studentLink.setUp = Number(event.newValue) || 0;
   });

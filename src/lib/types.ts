@@ -486,6 +486,8 @@ export type OfflineArrival = { classId: string; studentId: string; at: string };
 
 /** Messages that travel between the kiosk and the laptop. */
 export type KioskMessage =
+  | { type: 'help-view-request' }
+  | { type: 'help-request'; request: import('./helpQueue').KioskHelpRequest }
   | { type: 'pencil-checkout'; request: import('./pencils').PencilRequest }
   | { type: 'pencil-view-request' }
   | { type: 'act'; action: DoorAction }
@@ -507,6 +509,8 @@ export type DoorNoticeMessage = {
 };
 
 export type LaptopMessage =
+  | { type: 'help-view'; view: import('./helpQueue').HelpView | null }
+  | { type: 'help-result'; result: import('./helpQueue').HelpResult }
   | { type: 'pencil-view'; view: import('./pencils').PencilView | null }
   | { type: 'pencil-result'; result: import('./pencils').PencilResult }
   | { type: 'paired'; laptopPeerId: string; kioskId: string; secret: string; setup: DoorSetup }
@@ -556,6 +560,7 @@ export type StudentView = {
  * the teacher gave the class a new code, so this one stops working.
  */
 export type StudentLinkMessage =
+  | { type: 'help-result'; result: import('./helpQueue').HelpResult }
   | { type: 'view'; view: StudentView }
   | { type: 'closed' }
   | { type: 'full' }
@@ -576,6 +581,7 @@ export type StudentLinkMessage =
  * their own pass has run. See docs/adr/0016.
  */
 export type OwnView = {
+  help?: import('./helpQueue').OwnHelp;
   studentId: string;
   name: string;
   /** Only while their class is the Active Class. */
@@ -593,6 +599,7 @@ export type LinkAction = Extract<DoorAction, { kind: 'pass' | 'back' | 'join' | 
 
 /** Messages from a student's device to the teacher's computer. */
 export type StudentMessage =
+  | { type: 'help'; token: string; request: import('./helpQueue').HelpAction }
   | { type: 'ping' }
   /** A student sets up their device by typing their first name and PIN; no list of names is ever sent. */
   | { type: 'claim'; firstName: string; pin: string }

@@ -6,6 +6,7 @@
   import DestinationIcon from '#lib/DestinationIcon.svelte';
   import Icon from '#lib/Icon.svelte';
   import { createPeer, keepAlive, leaveServerSoon, rejoinServer, studentLinkPrefix } from '#lib/peer.ts';
+  import { helpCategories, type HelpAction, type HelpCategory } from '#lib/helpQueue.ts';
   import { yourTurnSound } from '#lib/sound.ts';
   import { isUpNext, nextAlert, turnTitle } from '#lib/yourTurn.ts';
   import type { DoorNoticeMessage, LinkAction, OwnView, StudentLinkMessage, StudentMessage, StudentView } from '#lib/types.ts';
@@ -76,6 +77,18 @@
   let firstName = $state('');
   let pin = $state('');
   let setupError = $state('');
+  let helpCategory=$state<HelpCategory>('Classwork question'),helpMessage=$state(''),helpPending=$state<HelpAction|null>(null),helpWaiting=$state(false);
+  let helpTimer:ReturnType<typeof setTimeout>|undefined;
+  function resetHelp(){clearTimeout(helpTimer);helpPending=null;helpWaiting=false;helpMessage='';}
+  function sendHelp(cancel=false){
+    if(!claimed||!me?.help||reach!=='live'||helpWaiting)return;
+    const h=me.help;
+    if(helpPending&&helpPending.session!==h.session)resetHelp();
+    if(!helpPending){if(cancel&&!h.current)return;if(!cancel&&(!h.enabled||h.current||me.out))return;helpPending=cancel?{id:crypto.randomUUID(),session:h.session,action:'cancel',targetId:h.current!.id}:{id:crypto.randomUUID(),session:h.session,action:'request',category:helpCategory};}
+    helpWaiting=true;helpMessage='Sending…';say({type:'help',token:claimed.token,request:helpPending});
+    helpTimer=setTimeout(()=>{helpWaiting=false;helpMessage='No reply yet. Retry the same request or ask your teacher.';},10000);
+  }
+  $effect(()=>{if(helpPending&&me?.help?.session!==helpPending.session)resetHelp();});
 
   let say: (message: StudentMessage) => void = () => {};
   /** The teacher's computer checks every action is this device's own student. */
@@ -84,6 +97,7 @@
   function forgetClaim() {
     claimed = null;
     me = null;
+    resetHelp();
     localStorage.removeItem(claimKey);
   }
 
@@ -121,6 +135,7 @@
       me = message.me;
       outSince = message.me.out ? Date.now() - message.me.out.secondsOut * 1000 : 0;
     }
+    if(message.type==='help-result'&&message.result.id===helpPending?.id){clearTimeout(helpTimer);helpPending=null;helpWaiting=false;helpMessage=message.result.message;}
     if (message.type === 'notice') {
       clearTimeout(noticeTimer);
       notice = message.notice;
@@ -229,6 +244,7 @@
     });
 
     return () => {
+      clearTimeout(helpTimer);
       clearTimeout(retryTimer);
       clearTimeout(giveUpTimer);
       peer?.destroy();
@@ -367,6 +383,16 @@
               <p class="mine-status">In class</p>
             {/if}
             {#if me.passesLeft}<p class="muted-note">{me.passesLeft}</p>{/if}
+            {#if me.canAct&&me.help&&(me.help.enabled||me.help.current||helpPending)}
+              <div class="help-student">
+                <h3>Request help</h3>
+                {#if helpMessage}<p role="status">{helpMessage}</p>{/if}
+                {#if helpPending}<button class="btn" disabled={helpWaiting} onclick={()=>sendHelp()}>Retry help request</button>
+                {:else if me.help.current}<p>{me.help.current.status==='helping'?'Your teacher is helping you.':'You are #'+me.help.current.position+' in the help queue.'}</p><button class="btn" onclick={()=>sendHelp(true)}>Cancel help request</button>
+                {:else if me.help.enabled&&!me.out}<label class="field">What do you need help with?<select bind:value={helpCategory}>{#each helpCategories as c}<option value={c}>{c}</option>{/each}</select></label><button class="btn btn-primary" onclick={()=>sendHelp()}>Send help request</button>{/if}
+                <p class="muted-note">If you need urgent help, tell your teacher directly.</p>
+              </div>
+            {/if}
             {#if me.attendance}
               <p class="muted-note">
                 {{ 'not-yet': 'Not tapped in yet: tap your name at the kiosk when you arrive.', present: 'Arrived', tardy: 'Arrived late (tardy)', absent: 'Marked absent' }[me.attendance]}
@@ -503,6 +529,8 @@
 </div>
 
 <style>
+  .help-student{display:grid;gap:9px;border-top:1px solid var(--border);padding-top:12px;margin-top:10px;}
+
   .changed {
     display: flex;
     flex-wrap: wrap;

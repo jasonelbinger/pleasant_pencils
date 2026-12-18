@@ -21,6 +21,8 @@ import { perform } from './door.svelte';
 import type { KioskMessage, LaptopMessage } from './types';
 import { pencilView, checkoutPencil } from './pencil-service';
 import { pencilKey } from './pencils';
+import { helpKey } from './helpQueue';
+import { helpView, submitHelp } from './help-service';
 
 /**
  * The laptop's end of the kiosk connection. The two devices talk directly
@@ -118,13 +120,15 @@ export function kioskState(): { text: string; dot: '' | 'live' | 'warn' } {
 let pushTimer = 0;
 function pushSetup() {
   clearTimeout(pushTimer);
-  pushTimer = window.setTimeout(() => {send(kioskConnection, { type: 'setup', setup: doorSetup() });pushPencils();}, 150);
+  pushTimer = window.setTimeout(() => {send(kioskConnection, { type: 'setup', setup: doorSetup() });pushPencils();pushHelp();}, 150);
 }
 onSave(pushSetup);
+function pushHelp(){send(kioskConnection,{type:'help-view',view:helpView()});}
 function pushPencils(){send(kioskConnection,{type:'pencil-view',view:pencilView()});}
 if(typeof window!=='undefined'){
   window.addEventListener(pencilKey,pushPencils);
-  window.addEventListener('storage',event=>{if(event.key===pencilKey)pushPencils();});
+  window.addEventListener(helpKey,pushHelp);
+  window.addEventListener('storage',event=>{if(event.key===pencilKey)pushPencils();if(event.key===helpKey||event.key===null)pushHelp();});
 }
 
 
@@ -225,13 +229,15 @@ function acceptCurrent(connection: DataConnection) {
     link.status = 'live';
     markKioskSeen();
     send(connection, { type: 'setup', setup: doorSetup() });
-    pushPencils();
+    pushPencils();pushHelp();
     settleServer();
   });
   connection.on('data', (data) => {
     const message = data as KioskMessage;
     markKioskSeen();
     if(connection!==kioskConnection)return;
+    if(message.type==='help-view-request')pushHelp();
+    if(message.type==='help-request')void submitHelp(message.request).then(result=>send(connection,{type:'help-result',result}));
     if(message.type==='pencil-view-request')pushPencils();
     if(message.type==='pencil-checkout'){
       const request=message.request;

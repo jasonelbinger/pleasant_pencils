@@ -53,7 +53,8 @@
   } from '#lib/door.svelte.ts';
   import BrandMark from '#lib/BrandMark.svelte';
   import PairedPencilStation from '#lib/PairedPencilStation.svelte';
-  let showPencils=$state(false);
+  import KioskHelp from '#lib/KioskHelp.svelte';
+  let showPencils=$state(false),showHelp=$state(false);
   import DestinationIcon from '#lib/DestinationIcon.svelte';
   import Icon from '#lib/Icon.svelte';
   import { askBeforeLeaving, leaveTo } from '#lib/leaving.ts';
@@ -411,9 +412,9 @@
     <header class="door-head">
       <div>
         <p class="door-eyebrow">{cls?.name ?? 'Happy Hallways'}</p>
-        <h1>{paired && cls && showPencils ? 'Borrow a pencil' : cls || !following ? 'Tap your name' : 'No class right now'}</h1>
+        <h1>{cls && showHelp ? 'Request help' : paired && cls && showPencils ? 'Borrow a pencil' : cls || !following ? 'Tap your name' : 'No class right now'}</h1>
       </div>
-      {#if setup()?.room && !(paired && cls && showPencils)}
+      {#if setup()?.room && !(cls && (showHelp || paired && showPencils))}
         <!-- Students can join this class on their own device with this code (docs/adr/0019). -->
         <div class="door-room"><RoomCode code={setup()!.room!.code} size="small" /></div>
       {/if}
@@ -433,11 +434,12 @@
       {/if}
     </header>
 
-    {#if paired && cls}
-      <div style="display:flex;justify-content:center;gap:10px;padding:10px"><button class="door-btn" class:primary={!showPencils} onclick={()=>showPencils=false}>Hall passes</button><button class="door-btn" class:primary={showPencils} onclick={()=>showPencils=true}>✎ Pencil Station</button></div>
-      <div hidden={!showPencils}><PairedPencilStation /></div>
+    {#if cls}
+      <div style="display:flex;justify-content:center;gap:10px;padding:10px;flex-wrap:wrap"><button class="door-btn" class:primary={!showPencils&&!showHelp} onclick={()=>{showPencils=false;showHelp=false;}}>Hall passes</button>{#if paired}<button class="door-btn" class:primary={showPencils} onclick={()=>{showPencils=true;showHelp=false;}}>✎ Pencil Station</button>{/if}<button class="door-btn" class:primary={showHelp} onclick={()=>{showHelp=true;showPencils=false;}}>Request help</button></div>
+      {#if paired}<div hidden={!showPencils}><PairedPencilStation /></div>{/if}
+      {#if showHelp}<KioskHelp />{/if}
     {/if}
-    {#if !(paired && cls && showPencils)}
+    {#if !(cls && (showHelp || paired && showPencils))}
     {#if cls && blocked}
       <div class="no-pass" role="status">
         <Icon name="ban" size={34} />

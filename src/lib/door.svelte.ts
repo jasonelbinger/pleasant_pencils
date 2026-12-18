@@ -920,6 +920,9 @@ let peer: Peer | null = null;
 let connection: DataConnection | null = null;
 let retryTimer = 0;
 
+export const kioskHelp=$state({view:null as import('./helpQueue').HelpView|null,result:null as import('./helpQueue').HelpResult|null});
+export function requestHelpView(){send({type:'help-view-request'});}
+export function requestKioskHelp(request:import('./helpQueue').KioskHelpRequest){if(!reachesTeacher()||!connection?.open)return false;kioskHelp.result=null;send({type:'help-request',request});return true;}
 export const kioskPencils=$state({view:null as import('./pencils').PencilView|null,result:null as import('./pencils').PencilResult|null});
 export function requestPencilView(){send({type:'pencil-view-request'});}
 export function requestKioskPencil(request:import('./pencils').PencilRequest){
@@ -955,6 +958,8 @@ export function receive(message: LaptopMessage) {
   const device = door.device;
   if (!device) return;
   if (message.type === 'setup') adoptSetup(device, message.setup);
+  if(message.type==='help-view')kioskHelp.view=message.view;
+  if(message.type==='help-result')kioskHelp.result=message.result;
   if(message.type==='pencil-view')kioskPencils.view=message.view;
   if(message.type==='pencil-result')kioskPencils.result=message.result;
   if (message.type === 'notice') showNotice(message.notice, message.seconds);
@@ -990,7 +995,7 @@ function dial() {
   attempt.on('open', () => {
     keepAlive(attempt);
     door.status = 'live';
-    requestPencilView();
+    requestPencilView();requestHelpView();
     // The kiosk only ever dials, so once linked it needs nothing more from the matchmaking server.
     const linked = peer;
     if (linked) leaveServerSoon(linked, () => connection === attempt && attempt.open);
