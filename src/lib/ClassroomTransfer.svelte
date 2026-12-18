@@ -2,8 +2,11 @@
   import { onDestroy } from 'svelte';
   import type { Peer, DataConnection } from 'peerjs';
   import { createPeer } from '#lib/peer.ts';
-  import { exportAccount, importAccount } from '#lib/account.svelte.ts';
-  import { read, pencilKey, defaultBrand } from '#lib/pencils.ts';
+  import { exportAccount } from '#lib/account.svelte.ts';
+  import { read } from '#lib/pencils.ts';
+  import { readDisplay } from '#lib/classroomDisplay.ts';
+  import { readSeating } from '#lib/seating.ts';
+  import { restoreFull } from '#lib/packtrackBackup.ts';
   import QrCode from '#lib/QrCode.svelte';
   let code=$state(''), incoming=$state(''), status=$state(''), busy=$state(false), expires=$state(0);
   let peer:Peer|null=null; let connection:DataConnection|null=null; let timer:ReturnType<typeof setTimeout>|undefined; let generation=0;
@@ -14,7 +17,7 @@
   function stop(){generation++;clearTimeout(timer);connection?.close();peer?.destroy();peer=null;connection=null;code='';busy=false;expires=0;}
   onDestroy(stop);
   function open(p:Peer){return new Promise<void>((resolve,reject)=>{if(p.open){resolve();return;}const timeout=setTimeout(()=>reject(Error('Could not reach pairing service.')),20000);p.once('open',()=>{clearTimeout(timeout);resolve();});p.once('error',()=>{clearTimeout(timeout);reject(Error('Pairing unavailable. Try again or use a backup.'));});});}
-  async function seal(secret:string){const iv=crypto.getRandomValues(new Uint8Array(12));const payload=JSON.stringify({app:'packtrack',version:1,hallway:exportAccount(),pencils:read()});const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(secret),new TextEncoder().encode(payload));return {app:'packtrack-encrypted',iv:Array.from(iv),data:Array.from(new Uint8Array(encrypted))};}
+  async function seal(secret:string){const iv=crypto.getRandomValues(new Uint8Array(12));const payload=JSON.stringify({app:'packtrack',version:1,hallway:exportAccount(),pencils:read(),seating:readSeating(),display:readDisplay()});const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(secret),new TextEncoder().encode(payload));return {app:'packtrack-encrypted',iv:Array.from(iv),data:Array.from(new Uint8Array(encrypted))};}
   async function restore(value:unknown,secret:string){
     const e=value as {app:string;iv:number[];data:number[]};
     if(e?.app!=='packtrack-encrypted'||!Array.isArray(e.iv)||e.iv.length!==12||!Array.isArray(e.data)||e.data.length>30_000_000)throw Error('Invalid transfer.');
@@ -22,8 +25,7 @@
     const p=JSON.parse(new TextDecoder().decode(raw));const h=JSON.parse(p.hallway);
     if(p.app!=='packtrack'||p.version!==1||h.app!=='hallway'||!Array.isArray(h.classes)||!p.pencils?.rules||!Array.isArray(p.pencils.loans)||!p.pencils.classes||!p.pencils.exceptions||!p.pencils.supply)throw Error('Invalid classroom copy.');
     if(!confirm('Replace the classroom data in this browser? Back up existing records first. This is a copy, not live synchronization.'))throw Error('Transfer cancelled.');
-    const previous=localStorage.getItem(pencilKey);
-    try{localStorage.setItem(pencilKey,JSON.stringify({...p.pencils,brand:{...defaultBrand,...p.pencils.brand}}));importAccount(p.hallway,false);}catch(error){if(previous===null)localStorage.removeItem(pencilKey);else localStorage.setItem(pencilKey,previous);throw error;}
+    restoreFull(JSON.stringify(p),false);
     location.assign('/');
   }
   async function send(){stop();const run=generation;busy=true;status='Starting secure transfer…';const secret=hex(crypto.getRandomValues(new Uint8Array(16)));
@@ -37,7 +39,7 @@
 </script>
 <section class="card">
   <h2>Use another computer</h2>
-  <p class="muted">Copy your roster, schedule, hall passes, pencil records and classroom profile. Both computers must be online for direct transfer. This does not synchronize later changes. Re-pair your kiosk on the new computer.</p>
+  <p class="muted">Copy your roster, schedule, hall passes, pencil records, seating charts, classroom boards and classroom profile. Both computers must be online for direct transfer. This does not synchronize later changes. Re-pair your kiosk on the new computer.</p>
   <div class="row"><button class="btn btn-primary" disabled={busy} onclick={send}>Send classroom copy</button><button class="btn" onclick={saveFile} disabled={busy}>Download encrypted full backup</button>{#if busy || code}<button class="btn" onclick={()=>{stop();status='Transfer closed.';}}>Close transfer</button>{/if}</div>
   {#if code}<div class="stack"><p><strong>Private recovery / transfer code</strong></p><code style="overflow-wrap:anywhere">{code.match(/.{1,8}/g)?.join('-')}</code>{#if expires}<div style="width:160px"><QrCode text={location.origin+'/settings#transfer='+code} label="Private classroom transfer QR code"/></div>{/if}<p class="muted small">Do not share this code with students. Direct transfer expires in five minutes.</p></div>{/if}
   <label class="field">Enter transfer or backup recovery code<input autocomplete="off" bind:value={incoming} placeholder="32-character code"/></label>
